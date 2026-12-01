@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#c8b2ef">
+<title>Adviento</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Special+Elite&family=Rubik+Mono+One&family=Caveat:wght@700&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --lav: #c8b2ef;
+    --lav2: #b49be6;
+    --ink: #22122f;
+    --plum: #2b1745;
+    --pink: #ff8fd1;
+    --purple: #8f5bd6;
+    --paper: #fdf8ff;
+    --marker: 'Permanent Marker', 'Comic Sans MS', cursive;
+    --type: 'Special Elite', 'Courier New', monospace;
+    --block: 'Rubik Mono One', Impact, sans-serif;
+    --hand: 'Caveat', cursive;
+    --sans: 'Nunito', system-ui, sans-serif;
+    --sticker: drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(0 4px 6px rgba(43, 23, 69, 0.25));
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { min-height: 100%; }
+  body {
+    /* purpurina / lentejuelas: puntitos de luz sobre morado profundo */
+    background:
+      radial-gradient(circle, rgba(255, 255, 255, 0.55) 0 1px, transparent 1.6px) 0 0 / 23px 23px,
+      radial-gradient(circle, rgba(224, 170, 255, 0.5) 0 1.2px, transparent 2px) 11px 7px / 31px 31px,
+      radial-gradient(circle, rgba(255, 143, 209, 0.35) 0 1px, transparent 1.8px) 5px 17px / 17px 17px,
+      radial-gradient(ellipse at 20% 10%, #7b2cbf 0, transparent 50%),
+      radial-gradient(ellipse at 85% 60%, #9d4edd 0, transparent 45%),
+      linear-gradient(160deg, #3c096c, #240046 55%, #10002b);
+    background-attachment: fixed;
+    color: var(--ink);
+    font-family: var(--sans);
+    padding: calc(16px + env(safe-area-inset-top)) 16px calc(120px + env(safe-area-inset-bottom));
+    overflow-x: hidden;
+  }
+
+  /* ---------- Collage de stickers de fondo ---------- */
+  body { position: relative; }
+  .deco { position: absolute; z-index: 3; pointer-events: none; filter: var(--sticker); line-height: 1; white-space: nowrap; }
+  .deco.txt { font-family: var(--type); font-size: 1.05rem; background: #fff; color: var(--plum); padding: 6px 12px; border-radius: 999px; border: 2px solid var(--plum); filter: drop-shadow(0 4px 6px rgba(43, 23, 69, 0.3)); }
+  .deco.hand { font-family: var(--marker); font-size: 2.2rem; color: var(--pink); filter: var(--sticker); }
+  .deco.star { color: #d8c2ff; }
+  .deco.bg { z-index: 0; }
+  /* Collage de pósters (las inspos) detrás de todo, con velo morado */
+  #wall { position: absolute; left: 0; right: 0; top: 0; overflow: hidden; pointer-events: none; }
+  #collage { position: absolute; left: 0; right: 0; top: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+  #collage img { position: absolute; width: 78%; max-width: 560px; border: 6px solid #fff; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5); filter: brightness(0.85) saturate(1.1); }
+  #collage::after { content: ''; position: absolute; inset: 0; background: linear-gradient(rgba(36, 0, 70, 0.28), rgba(36, 0, 70, 0.4)); }
+  .deco.purp { filter: hue-rotate(285deg) saturate(1.3) var(--sticker); }
+  .deco.cut { font-family: var(--block); font-size: 0.95rem; background: #000; color: #fff; padding: 5px 9px; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.4)); }
+  /* destellos que parpadean sobre el fondo */
+  body::after {
+    content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background: radial-gradient(circle, #fff 0 1.5px, transparent 2.5px) 0 0 / 97px 89px,
+                radial-gradient(circle, #fff 0 1px, transparent 2px) 40px 30px / 71px 113px;
+    animation: glitter 2.4s ease-in-out infinite alternate;
+  }
+  @keyframes glitter { from { opacity: 0.15; } to { opacity: 0.9; } }
+
+  /* ---------- Título tipo letras recortadas ---------- */
+  header { position: relative; z-index: 1; text-align: center; margin-bottom: 20px; }
+  .t-small { font-family: var(--hand); font-size: clamp(1.6rem, 7.5vw, 2.2rem); color: #e0aaff; text-shadow: 0 0 12px #9d4edd; display: inline-block; transform: rotate(-3deg); }
+  .ransom { display: flex; justify-content: center; flex-wrap: wrap; gap: 3px; margin: 4px 0 6px; }
+  .ransom span { display: inline-block; padding: 2px 5px; font-size: clamp(1.8rem, 9.5vw, 3rem); line-height: 1.05; box-shadow: 0 2px 4px rgba(43, 23, 69, 0.3); }
+  .year { display: inline-block; font-family: var(--block); font-size: clamp(1rem, 5vw, 1.4rem); background: var(--plum); color: #fff; padding: 4px 12px; transform: rotate(2deg); border-radius: 3px; }
+  /* Pulsera de cuentas con letras */
+  .beads { position: relative; display: flex; justify-content: center; align-items: center; gap: 3px; margin: 14px auto 0; transform: rotate(-2deg); }
+  .beads::before { content: ''; position: absolute; left: 8%; right: 8%; top: 50%; height: 2px; background: rgba(255, 255, 255, 0.6); }
+  .beads b { position: relative; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center;
+             background: radial-gradient(circle at 35% 30%, #fff 0 40%, #e9e3ef 100%); color: #111; font-family: var(--block); font-size: 0.85rem;
+             box-shadow: inset -2px -3px 4px rgba(0, 0, 0, 0.18), 0 2px 4px rgba(0, 0, 0, 0.35); }
+  .beads i { position: relative; width: 13px; height: 13px; border-radius: 50%; box-shadow: inset -1px -2px 2px rgba(0, 0, 0, 0.25); }
+  /* Placa lila y CD */
+  .plate { position: absolute; z-index: 3; pointer-events: none; width: 128px; padding: 6px 8px 5px; border-radius: 9px; text-align: center;
+           background: #b9a2f0; border: 3px solid #5a3d99; box-shadow: 0 0 0 3px #fff, 0 6px 10px rgba(0, 0, 0, 0.4); color: #3c2470; }
+  .plate small { display: block; font-size: 0.55rem; font-weight: 800; letter-spacing: 0.1em; }
+  .plate b { display: block; font-family: var(--block); font-size: 1.35rem; line-height: 1.1; }
+  .cd { position: absolute; z-index: 3; pointer-events: none; width: 84px; height: 84px; border-radius: 50%;
+        background: radial-gradient(circle, #10002b 0 9%, #fff 9.5% 12%, transparent 12.5%), conic-gradient(#e0aaff, #ff8fd1, #c8b2ef, #fff, #9d4edd, #e0aaff);
+        box-shadow: 0 0 0 3px #fff, 0 6px 12px rgba(0, 0, 0, 0.45); }
+  .wave { display: flex; justify-content: center; align-items: center; gap: 2px; height: 26px; margin-top: 10px; }
+  .wave i { width: 3px; background: #e0aaff; border-radius: 2px; box-shadow: 0 0 6px #c77dff; }
+  #next { margin-top: 10px; display: inline-block; font-family: var(--type); font-size: 0.82rem; background: #fff; padding: 5px 12px; border-radius: 999px; box-shadow: 0 2px 6px rgba(43, 23, 69, 0.2); min-height: 1.2em; }
+
+  /* ---------- Puertas: sellos postales ---------- */
+  /* El calendario es una hoja pegada con cinta sobre el collage */
+  #grid { position: relative; z-index: 2; display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px 12px; max-width: 720px; margin: 0 auto;
+          padding: 18px 12px 16px; background: rgba(28, 6, 48, 0.72); border: 4px solid #fff; border-radius: 4px;
+          box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55); transform: rotate(-0.6deg); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
+  #grid::before, #grid::after { content: ''; position: absolute; z-index: 3; top: -14px; width: 90px; height: 26px; background: rgba(255, 255, 255, 0.55); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2); }
+  #grid::before { left: -22px; transform: rotate(-35deg); }
+  #grid::after { right: -22px; transform: rotate(35deg); }
+  @media (min-width: 640px) { #grid { grid-template-columns: repeat(6, 1fr); } }
+  .door {
+    --c: var(--plum); --t: #fff;
+    position: relative; aspect-ratio: 1; border: 0; padding: 6px; cursor: pointer; font: inherit;
+    background: radial-gradient(circle, transparent 3.6px, var(--c) 4.2px) -6px -6px / 12px 12px;
+    filter: drop-shadow(0 4px 6px rgba(43, 23, 69, 0.3));
+  }
+  .door:nth-child(4n+1) { --c: #c8b2ef;       --t: var(--ink); }
+  .door:nth-child(4n+2) { --c: var(--pink);   --t: var(--ink); }
+  .door:nth-child(4n+3) { --c: #ffffff;       --t: var(--ink); }
+  .door:nth-child(4n+4) { --c: #9d4edd;       --t: #fff; }
+  .door:nth-child(odd)  { transform: rotate(-2deg); }
+  .door:nth-child(even) { transform: rotate(1.5deg); }
+  /* cinta adhesiva en algunas */
+  .door:nth-child(5n+2)::before, .door:nth-child(7n+4)::before {
+    content: ''; position: absolute; z-index: 2; top: -7px; left: 50%; width: 46%; height: 14px;
+    transform: translateX(-50%) rotate(-6deg); background: rgba(255, 255, 255, 0.6); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+  }
+  .face {
+    position: relative; width: 100%; height: 100%; background: var(--c); color: var(--t);
+    outline: 1.5px dashed color-mix(in srgb, var(--t) 40%, transparent); outline-offset: -5px;
+    display: flex; align-items: center; justify-content: center; overflow: hidden;
+  }
+  .face .ico { width: 82%; height: 82%; object-fit: contain; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35)); }
+  .face .n { position: absolute; right: 6px; bottom: 1px; font-family: var(--marker); font-size: clamp(1rem, 4.6vw, 1.35rem); }
+  .face .s { position: absolute; left: 0; right: 0; top: 5px; text-align: center; font-family: var(--type); font-size: 0.56rem; }
+  .door.locked .ico { filter: grayscale(1); opacity: 0.35; }
+  .door.ready { animation: wiggle 1.4s ease-in-out infinite; filter: drop-shadow(0 0 10px #fff) drop-shadow(0 0 16px var(--pink)); }
+  .door.opened .face::after { content: '♥︎'; position: absolute; left: 6px; bottom: 1px; font-size: 0.95rem; color: var(--t); }
+  .door.shake { animation: shake 0.35s; }
+  @keyframes wiggle { 0%, 100% { transform: rotate(-3deg) scale(1); } 50% { transform: rotate(3deg) scale(1.06); } }
+  @keyframes shake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+
+  /* ---------- Carta del día: papel rasgado con cinta ---------- */
+  dialog {
+    margin: auto; width: min(90vw, 430px); max-height: 84vh; overflow: visible;
+    background: var(--paper); color: var(--ink); border: 0; padding: 30px 22px 22px;
+    transform: rotate(-1.2deg); filter: drop-shadow(0 10px 30px rgba(43, 23, 69, 0.45));
+    clip-path: polygon(0 2%, 4% 0, 9% 1.5%, 15% 0, 22% 1.2%, 30% 0, 38% 1.5%, 46% 0, 55% 1.2%, 63% 0, 71% 1.5%, 79% 0, 87% 1.2%, 94% 0, 100% 1.8%, 100% 100%, 0 100%);
+  }
+  #m-stk { display: block; width: 110px; height: 110px; object-fit: contain; margin: 0 auto 8px; border: 0; box-shadow: none; transform: rotate(-6deg); filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.3)); }
+  dialog::backdrop { background: rgba(43, 23, 69, 0.55); }
+  .scroll { max-height: calc(84vh - 52px); overflow: auto; }
+  dialog h2 { font-family: var(--marker); font-weight: 400; font-size: 1.6rem; color: var(--purple); margin-bottom: 12px; }
+  dialog p { font-family: var(--type); font-size: 1rem; line-height: 1.65; white-space: pre-line; }
+  dialog img { display: block; width: 100%; margin-top: 16px; border: 8px solid #fff; border-bottom-width: 26px; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2); transform: rotate(1.5deg); }
+  dialog button { margin-top: 18px; width: 100%; padding: 11px; border: 0; border-radius: 999px; background: var(--plum); color: #fff; font: inherit; font-weight: 800; cursor: pointer; }
+
+  /* ---------- Reproductor (controla la música) ---------- */
+  #player {
+    position: fixed; z-index: 5; left: 50%; bottom: calc(12px + env(safe-area-inset-bottom)); transform: translateX(-50%);
+    width: min(92vw, 380px); display: flex; align-items: center; gap: 12px; padding: 10px 12px;
+    background: #1e1528; color: #fff; border-radius: 16px; box-shadow: 0 8px 24px rgba(43, 23, 69, 0.45);
+  }
+  .cover { width: 44px; height: 44px; flex: none; border-radius: 8px; display: grid; place-items: center; font-size: 1.4rem; background: linear-gradient(135deg, var(--purple), var(--pink)); }
+  .meta { flex: 1; min-width: 0; }
+  .meta b { display: block; font-size: 0.9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .meta small { color: rgba(255, 255, 255, 0.6); font-size: 0.75rem; }
+  .bars { display: flex; align-items: flex-end; gap: 2px; height: 16px; margin-top: 4px; }
+  .bars i { width: 3px; height: 4px; background: var(--pink); border-radius: 2px; }
+  #player.playing .bars i { animation: eq 0.9s ease-in-out infinite; }
+  @keyframes eq { 50% { height: 16px; } }
+  #play { width: 42px; height: 42px; flex: none; border-radius: 50%; border: 0; background: #fff; color: var(--plum); font-size: 1.05rem; cursor: pointer; }
+
+  #toast { position: fixed; z-index: 6; left: 50%; top: calc(14px + env(safe-area-inset-top)); transform: translateX(-50%); background: #fff; color: var(--plum); font-family: var(--type); padding: 9px 16px; border-radius: 999px; font-size: 0.8rem; box-shadow: 0 4px 12px rgba(43, 23, 69, 0.3); opacity: 0; transition: opacity 0.3s; pointer-events: none; white-space: nowrap; }
+  #toast.show { opacity: 1; }
+  #gate { position: fixed; inset: 0; z-index: 20; border: 0; background: rgba(20, 2, 36, 0.82); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+          color: #fff; font-family: var(--marker); font-size: clamp(1.6rem, 8vw, 2.4rem); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; cursor: pointer; }
+  #gate[hidden] { display: none; }
+  #gate span { background: #000; padding: 6px 14px; transform: rotate(-3deg); }
+  #gate b { font-size: 3rem; color: var(--pink); animation: wiggle 1.4s ease-in-out infinite; }
+</style>
+</head>
+<body>
+<header>
+  <span class="t-small">calendario de</span>
+  <div class="ransom" id="ransom" aria-label="Adviento"></div>
+  <span class="year">2026</span>
+  <div class="beads" id="beads" aria-label="te amo"></div>
+  <div class="wave" id="wave" aria-hidden="true"></div>
+  <p id="next"></p>
+</header>
+<main id="grid"></main>
+
+<dialog id="modal">
+  <div class="scroll">
+    <img id="m-stk" alt="">
+    <h2 id="m-title"></h2>
+    <p id="m-msg"></p>
+    <img id="m-img" alt="" hidden>
+  </div>
+  <button type="button" id="m-close">cerrar ♡</button>
+</dialog>
+
+<div id="player">
+  <div class="cover" aria-hidden="true">💜</div>
+  <div class="meta">
+    <b>take me home (4 christmas)</b>
+    <small>Olivia Rodrigo</small>
+    <div class="bars" aria-hidden="true"></div>
+  </div>
+  <button type="button" id="play" aria-label="Reproducir o pausar">▶</button>
+</div>
+<audio id="bgm" src="musica.mp3" loop preload="auto"></audio>
+<div id="toast" role="status"></div>
+<button type="button" id="gate" hidden><span>toca para empezar</span><b>♡</b></button>
+
+<script>
+'use strict';
+
+/* ======================= CONTENIDO: edita aquí ======================= */
+// ico: sticker de la puerta (carpeta stickers/) · img: foto opcional ('' si no hay)
+const DAYS = [
+  { ico: 'stickers/d01.png', title: 'Día 1',  msg: 'Mensaje del día 1',  img: '' },
+  { ico: 'stickers/d02.png', title: 'Día 2',  msg: 'Mensaje del día 2',  img: '' },
+  { ico: 'stickers/d03.png', title: 'Día 3',  msg: 'Mensaje del día 3',  img: '' },
+  { ico: 'stickers/d04.png', title: 'Día 4',  msg: 'Mensaje del día 4',  img: '' },
+  { ico: 'stickers/d05.png', title: 'Día 5',  msg: 'Mensaje del día 5',  img: '' },
+  { ico: 'stickers/d06.png', title: 'Día 6',  msg: 'Mensaje del día 6',  img: '' },
+  { ico: 'stickers/d07.png', title: 'Día 7',  msg: 'Mensaje del día 7',  img: '' },
+  { ico: 'stickers/d08.png', title: 'Día 8',  msg: 'Mensaje del día 8',  img: '' },
+  { ico: 'stickers/d09.png', title: 'Día 9',  msg: 'Mensaje del día 9',  img: '' },
+  { ico: 'stickers/d10.png', title: 'Día 10', msg: 'Mensaje del día 10', img: '' },
+  { ico: 'stickers/d11.png', title: 'Día 11', msg: 'Mensaje del día 11', img: '' },
+  { ico: 'stickers/d12.png', title: 'Día 12', msg: 'Mensaje del día 12', img: '' },
+  { ico: 'stickers/d13.png', title: 'Día 13', msg: 'Mensaje del día 13', img: '' },
+  { ico: 'stickers/d14.png', title: 'Día 14', msg: 'Mensaje del día 14', img: '' },
+  { ico: 'stickers/d15.png', title: 'Día 15', msg: 'Mensaje del día 15', img: '' },
+  { ico: 'stickers/d16.png', title: 'Día 16', msg: 'Mensaje del día 16', img: '' },
+  { ico: 'stickers/d17.png', title: 'Día 17', msg: 'Mensaje del día 17', img: '' },
+  { ico: 'stickers/d18.png', title: 'Día 18', msg: 'Mensaje del día 18', img: '' },
+  { ico: 'stickers/d19.png', title: 'Día 19', msg: 'Mensaje del día 19', img: '' },
+  { ico: 'stickers/d20.png', title: 'Día 20', msg: 'Mensaje del día 20', img: '' },
+  { ico: 'stickers/d21.png', title: 'Día 21', msg: 'Mensaje del día 21', img: '' },
+  { ico: 'stickers/d22.png', title: 'Día 22', msg: 'Mensaje del día 22', img: '' },
+  { ico: 'stickers/d23.png', title: 'Día 23', msg: 'Mensaje del día 23', img: '' },
+  { ico: 'stickers/d24.png', title: 'Día 24', msg: 'Mensaje del día 24', img: '' },
+];
+
+const YEAR = 2026;
+const OPEN_H = 23, OPEN_M = 11;          // 11:11 pm, hora local del celular
+/* ===================================================================== */
+
+// Prueba: ?ahora=2026-12-05T23:12 simula esa hora (y el reloj sigue corriendo desde ahí)
+const offset = (() => {
+  const q = new URLSearchParams(location.search).get('ahora');
+  const t = q ? new Date(q).getTime() : NaN;
+  return isNaN(t) ? 0 : t - Date.now();
+})();
+const now = () => new Date(Date.now() + offset);
+const openAt = (day) => new Date(YEAR, 11, day, OPEN_H, OPEN_M);
+
+const STORE = 'adviento_abiertos';
+let opened = new Set();
+try { opened = new Set(JSON.parse(localStorage.getItem(STORE) || '[]')); } catch (_) {}
+const saveOpened = () => { try { localStorage.setItem(STORE, JSON.stringify([...opened])); } catch (_) {} };
+
+function fmtLeft(ms) {
+  const s = Math.max(0, Math.floor(ms / 1000));
+  const d = Math.floor(s / 86400);
+  const hh = String(Math.floor(s % 86400 / 3600)).padStart(2, '0');
+  const mm = String(Math.floor(s % 3600 / 60)).padStart(2, '0');
+  const ss = String(s % 60).padStart(2, '0');
+  return d > 0 ? `${d}d ${hh}h` : `${hh}:${mm}:${ss}`;
+}
+
+/* ---------- Título con letras recortadas ---------- */
+const RANSOM = [
+  'font-family:var(--block);background:#22122f;color:#fff',
+  'font-family:var(--marker);background:#fff;color:#22122f',
+  'font-family:var(--type);background:#ff8fd1;color:#22122f',
+  'font-family:var(--block);background:#8f5bd6;color:#fff',
+  'font-family:var(--marker);background:#fdf3c4;color:#22122f',
+];
+[...'ADVIENTO'].forEach((ch, i) => {
+  const s = document.createElement('span');
+  s.textContent = i % 3 === 1 ? ch.toLowerCase() : ch;
+  s.style.cssText = RANSOM[(i * 3) % RANSOM.length] + `;transform:rotate(${((i * 7) % 11) - 5}deg)`;
+  document.getElementById('ransom').appendChild(s);
+});
+// Pulsera: letras en cuentas blancas con cuentas de colores a los lados
+const beads = document.getElementById('beads');
+const spacer = (c) => { const i = document.createElement('i'); i.style.background = c; beads.appendChild(i); };
+spacer('#ff8fd1'); spacer('#c77dff');
+[...'TE♡AMO'].forEach((ch) => { const b = document.createElement('b'); b.textContent = ch; beads.appendChild(b); });
+spacer('#c77dff'); spacer('#ff8fd1');
+// Todo el collage vive en #wall, recortado a la altura del contenido (sin espacio vacío al final)
+const wall = document.createElement('div');
+wall.id = 'wall';
+document.body.prepend(wall);
+// Placa y CD pegados en el collage
+const plate = document.createElement('div');
+plate.className = 'plate';
+plate.style.transform = 'rotate(-8deg)';
+plate.innerHTML = '<small>DICIEMBRE · 2026</small><b>11·11</b>';
+wall.appendChild(plate);
+const cd = document.createElement('div');
+cd.className = 'cd';
+cd.style.cssText = 'right:-34px;top:150px';
+wall.appendChild(cd);
+// Onda tipo "código de canción" bajo el año
+const wave = document.getElementById('wave');
+[4, 10, 16, 8, 22, 12, 26, 6, 18, 14, 24, 9, 20, 5, 15, 11, 23, 7, 17, 4].forEach((h) => {
+  const b = document.createElement('i'); b.style.height = h + 'px'; wave.appendChild(b);
+});
+
+/* ---------- Collage de stickers de fondo ---------- */
+// [sticker, x %, y px desde arriba de la página, tamaño px, giro°, clase]
+// Van sobre las puertas (sin bloquear toques), pegados en los bordes como un collage
+const DECO = [
+  ['🪩', -3, 4, 66, -10], ['★', 84, -6, 72, 14, 'star'], ['🦋', 88, 104, 50, 12, 'purp'],
+  ['11:11', -2, 234, 0, -9, 'cut'],
+  ['🎱', 91, 300, 52, 20], ['💋', -7, 350, 58, -12, 'purp'], ['★', 90, 450, 52, -10, 'star'],
+  ['🌹', -6, 540, 54, 8, 'purp'], ['🎀', 91, 610, 50, 16, 'purp'], ['🎲', 91, 760, 50, -14],
+];
+// [sticker, x %, px desde el FINAL del contenido, tamaño, giro°, clase]
+const BOTTOM = [
+  ['mi persona favorita', 2, 150, 0, -5, 'txt'], ['te amo ♡', 60, 128, 0, 7, 'txt'],
+  ['xoxo', 66, 80, 0, -6, 'hand'], ['🎟️', 84, 170, 52, -10, 'purp'],
+];
+const addDeco = (g, x, y, size, rot = 0, cls = '') => {
+  const el = document.createElement('span');
+  el.className = 'deco ' + cls;
+  el.textContent = g;
+  el.style.cssText = `left:${x}%;top:${y}px;transform:rotate(${rot}deg);${size ? 'font-size:' + size + 'px' : ''}`;
+  wall.appendChild(el);
+  return el;
+};
+DECO.forEach(([g, x, y, size, rot, cls]) => addDeco(g, x, y, size, rot, cls));
+
+// Capa de fondo: stickers grandes por toda la página, también detrás del calendario.
+// Pseudoaleatorio con semilla fija -> siempre el mismo collage.
+const BG = [['🦋', 'purp'], ['★', 'star'], ['💜', ''], ['🪩', ''], ['🌹', 'purp'], ['💋', 'purp'], ['🎀', 'purp'],
+            ['✨', ''], ['🍒', 'purp'], ['🎱', ''], ['★', 'star'], ['🌙', ''], ['🦋', 'purp'], ['💿', '']];
+let seed = 7;
+const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const INSPO = ['img/inspo3.jpg', 'img/inspo7.jpg', 'img/inspo5.jpg', 'img/inspo8.jpg', 'img/inspo4.jpg', 'img/inspo6.jpg'];
+const collage = document.createElement('div');
+collage.id = 'collage';
+wall.prepend(collage);
+const scatter = () => {
+  document.querySelectorAll('.deco.bg, .deco.bottom').forEach((e) => e.remove());
+  // Alto real = hasta el final del calendario + espacio para el reproductor
+  const gridBottom = document.getElementById('grid').getBoundingClientRect().bottom + scrollY;
+  const h = Math.max(innerHeight, Math.ceil(gridBottom + 130));
+  wall.style.height = h + 'px';
+  plate.style.left = '-14px';
+  plate.style.top = (h - 112) + 'px';
+  BOTTOM.forEach(([g, x, fromEnd, size, rot, cls]) => addDeco(g, x, h - fromEnd, size, rot, 'bottom ' + cls));
+  // Muro de pósters: dos columnas que se enciman, sin huecos, de arriba abajo.
+  // Cada unión entre pósters lleva un sticker grande pegado encima (como un collage real).
+  collage.innerHTML = '';
+  collage.style.height = h + 'px';
+  const W = document.documentElement.clientWidth;
+  const pw = Math.max(W * 0.62, 240);                   // ancho de cada póster (se enciman en el centro)
+  const RATIO = { 'img/inspo3.jpg': 414 / 736, 'img/inspo4.jpg': 411 / 735, 'img/inspo5.jpg': 1300 / 731, 'img/inspo6.jpg': 0.75, 'img/inspo7.jpg': 490 / 735, 'img/inspo8.jpg': 414 / 736 };
+  seed = 7;
+  let k = 0;
+  for (let col = 0; col < 2; col++) {
+    for (let y = col ? -90 : -30, i = col * 3; y < h; i++, k++) {
+      const src = INSPO[i % INSPO.length];
+      const ph = pw * RATIO[src];
+      const img = new Image();
+      img.src = src;
+      img.alt = '';
+      img.style.cssText = `width:${pw}px;top:${y}px;${col ? 'right' : 'left'}:-${Math.round(pw * 0.06)}px;transform:rotate(${(rnd() * 6 - 3).toFixed(1)}deg)`;
+      collage.appendChild(img);
+      y += ph - 14;                                      // el siguiente se encima un poco
+      const [g, cls] = BG[k % BG.length];
+      const sx = col ? 100 - (pw / W) * 100 * (0.15 + rnd() * 0.6) - 12 : (pw / W) * 100 * (0.15 + rnd() * 0.6);
+      addDeco(g, sx, y - 40, 70 + Math.round(rnd() * 50), Math.round(rnd() * 40 - 20), 'bg ' + cls);
+    }
+  }
+};
+
+/* ---------- Puertas ---------- */
+const grid = document.getElementById('grid');
+const doors = {};
+for (let day = 1; day <= 24; day++) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'door';
+  b.setAttribute('aria-label', `Día ${day}`);
+  b.innerHTML = `<span class="face"><span class="s"></span><img class="ico" src="${DAYS[day - 1].ico}" alt=""><span class="n">${day}</span></span>`;
+  b.addEventListener('click', () => onDoor(day, b));
+  grid.appendChild(b);
+  doors[day] = b;
+}
+
+function render() {
+  const t = now();
+  let nextDay = 0;
+  for (let day = 1; day <= 24; day++) {
+    const b = doors[day];
+    const unlocked = t >= openAt(day);
+    const state = !unlocked ? 'locked' : (opened.has(day) ? 'opened' : 'ready');
+    b.className = 'door ' + state + (b.classList.contains('shake') ? ' shake' : '');
+    b.querySelector('.s').textContent = state === 'locked' ? fmtLeft(openAt(day) - t) : (state === 'ready' ? '¡ábreme!' : '');
+    if (!unlocked && !nextDay) nextDay = day;
+  }
+  document.getElementById('next').textContent = nextDay
+    ? `la puerta ${nextDay} se abre en ${fmtLeft(openAt(nextDay) - t)}`
+    : 'todas las puertas están abiertas ♡';
+}
+
+function onDoor(day, b) {
+  if (now() < openAt(day)) {
+    b.classList.add('shake');
+    setTimeout(() => b.classList.remove('shake'), 350);
+    toast(`aún no 🙈 se abre el ${day} de dic a las 11:11 pm`);
+    return;
+  }
+  const d = DAYS[day - 1];
+  document.getElementById('m-stk').src = d.ico;
+  document.getElementById('m-title').textContent = d.title;
+  document.getElementById('m-msg').textContent = d.msg;
+  const img = document.getElementById('m-img');
+  img.hidden = !d.img;
+  if (d.img) img.src = d.img;
+  document.getElementById('modal').showModal();
+  opened.add(day);
+  saveOpened();
+  render();
+}
+document.getElementById('m-close').addEventListener('click', () => document.getElementById('modal').close());
+
+/* ---------- Música: arranca con el primer toque; el reproductor la pausa ---------- */
+const bgm = document.getElementById('bgm');
+const player = document.getElementById('player');
+const playBtn = document.getElementById('play');
+const bars = player.querySelector('.bars');
+for (let i = 0; i < 14; i++) { const b = document.createElement('i'); b.style.animationDelay = (i * 0.13 % 0.9) + 's'; bars.appendChild(b); }
+let userPaused = false;
+const syncPlayer = () => { const on = !bgm.paused; player.classList.toggle('playing', on); playBtn.textContent = on ? '❚❚' : '▶'; };
+const play = () => { const p = bgm.play(); if (p && p.catch) p.catch(() => {}); };
+bgm.addEventListener('play', syncPlayer);
+bgm.addEventListener('pause', syncPlayer);
+// (si el primer toque es el botón ▶, el click del botón se encarga)
+// Los navegadores (sobre todo en celular) no dejan sonar audio sin un toque: si bloquean, se muestra la portada
+const gate = document.getElementById('gate');
+const autoplay = bgm.play();
+if (autoplay && autoplay.catch) autoplay.catch(() => { gate.hidden = false; });
+gate.addEventListener('click', () => { gate.hidden = true; play(); });
+playBtn.addEventListener('click', (e) => {
+  e.stopPropagation();
+  if (bgm.paused) { userPaused = false; play(); } else { userPaused = true; bgm.pause(); }
+});
+
+let toastTimer;
+function toast(text) {
+  const el = document.getElementById('toast');
+  el.textContent = text;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+}
+
+render();
+setInterval(render, 1000);
+scatter();
+let scatterTimer;
+addEventListener('resize', () => { clearTimeout(scatterTimer); scatterTimer = setTimeout(scatter, 200); });
+</script>
+</body>
+</html>
