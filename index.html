@@ -144,6 +144,21 @@
             color: #fff; background: linear-gradient(135deg, var(--purple), var(--pink)); border-radius: 999px; transform: rotate(-2deg); box-shadow: 0 6px 14px rgba(143, 91, 214, 0.5); animation: wiggle 1.6s ease-in-out infinite; }
   #m-link[hidden], #m-img[hidden] { display: none; }
   #m-link:focus:not(:focus-visible) { outline: none; }
+  #m-carta { display: block; margin: 10px auto 4px; padding: 12px 24px; font-family: var(--marker); font-size: 1.3rem; color: var(--purple);
+             background: #fff; border: 2.5px dashed var(--purple); border-radius: 999px; transform: rotate(1.5deg); cursor: pointer; }
+  #m-carta[hidden] { display: none; }
+  /* carta a pantalla completa sobre la plantilla (el texto va en la zona de papel) */
+  #carta { width: min(94vw, 430px); max-height: 94vh; padding: 0; overflow-y: auto; background: none; transform: none; clip-path: none; }
+  /* hoja alargada (plantilla con más papel en el medio) para que quepa toda la carta; si no cabe en pantalla, se desliza */
+  #carta .sheet { position: relative; aspect-ratio: 900 / 2147; background: url(img/carta.jpg) center / 100% 100%; }
+  #carta .txt { position: absolute; top: 15.6%; left: 9%; right: 6%; bottom: 18%; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #c9a6e6 transparent;
+                white-space: pre-line; font-family: var(--hand); font-size: min(4.8vw, 21px); line-height: 1.25; color: #3b2352; }
+  #carta .fr { float: right; width: 15%; height: 15%; }
+  #carta .fl { float: left; width: 34%; height: 100%; shape-outside: polygon(0 83%, 45% 83%, 60% 92%, 100% 100%, 0 100%); }
+  #carta .body { display: block; }
+  #carta .body::first-line { font-size: 1.5em; color: #8f5bd6; }
+  #c-close { position: sticky; top: 8px; z-index: 2; display: block; width: auto; margin: 8px 8px -44px auto; background: rgba(255,255,255,.8);
+             border: 0; border-radius: 999px; padding: 6px 14px; font-family: var(--marker); color: var(--purple); cursor: pointer; }
   #m-img { width: auto; max-width: 100%; max-height: 46vh; margin-left: auto; margin-right: auto; }
   #m-vale { margin: 4px 0 6px; padding: 18px 14px; text-align: center; background: #efe3ff; border: 2.5px dashed var(--purple); border-radius: 10px; transform: rotate(1deg); }
   #m-vale[hidden] { display: none; }
@@ -200,10 +215,12 @@
     <div id="m-vale" hidden><small>VALE POR</small><span></span><em>canjeable cuando tú quieras ♡</em></div>
     <p id="m-msg"></p>
     <a id="m-link" target="_blank" rel="noopener" hidden></a>
+    <button type="button" id="m-carta" hidden>leer carta ✉</button>
     <img id="m-img" alt="" hidden>
   </div>
   <button type="button" id="m-close">cerrar ♡</button>
 </dialog>
+<dialog id="carta"><button type="button" id="c-close">✕</button><div class="sheet"><div class="txt"><i class="fr"></i><i class="fl"></i><span class="body"></span></div></div></dialog>
 
 <div id="player">
   <div class="cover" aria-hidden="true">💜</div>
@@ -228,13 +245,16 @@
 const DAYS = [
   { ico: 'stickers/d01.png', title: 'Día 1',  vale: 'una foto cada hora durante un día entero 📸', msg: '', img: '' },
   { ico: 'stickers/d02.png', title: 'Día 2',  msg: 'Los ojos que te ven a ti, solo a ti', img: 'fotos/dia02.jpg' },
-  { ico: 'stickers/d03.png', title: 'Día 3',  msg: 'El cielo unas horas antes de decirte que te amo', img: 'fotos/dia03.jpg' },
+  { ico: 'stickers/d03.png', title: 'Día 3',  msg: 'El cielo unas horas antes de decirte que te amo', img: 'fotos/dia03.jpg',
+    carta: 'Esa noche\n\nRecuerdo que esa noche lloré por primera vez en el año por algo bueno, el corazon no me aguantaba más no poder decir un "te amo", sentia que iba a explotar, me sentí cuidado, me sentí importante, me sentí tan tan tan feliz. Tengo muchos recuerdos de Panama y es raro porque todos son contigo, todos los asocio contigo, todo en la vida me recuerda a ti. Te lo dije, te dije "Te amo" y esa noche fue testigo número 1 de la primera vez que expresé lo que voy a sentir hasta el ultimo latir de mi corazon. Por eso hoy, por eso de nuevo.\n\nNita, Monica Campo, Mi LuNita, mi niña, mi novia, mi esposita, Mon Amour, mi vida te amo. Te amo mucho. <3' },
   { ico: 'stickers/d04.png', title: 'Día 4',  msg: '', img: '', hora: [11, 11],
     link: { url: 'https://oni4042307.github.io/ramo/', text: 'ábrelo ♡' } },   // excepción: 11:11 am
   { ico: 'stickers/d05.png', title: 'Día 5',  msg: 'Quiero inmortalizar el primer ramo que te di', img: '',
     link: { url: 'https://oni4042307.github.io/margaritas/', text: 'ábrelo ♡' } },
-  { ico: 'stickers/d06.png', title: 'Día 6',  msg: 'Mensaje del día 6',  img: '' },
-  { ico: 'stickers/d07.png', title: 'Día 7',  msg: 'Mensaje del día 7',  img: '' },
+  { ico: 'stickers/d06.png', title: 'Día 6',  msg: 'Inmortalicemos también tus primeros Lirios de mi parte', img: '',
+    link: { url: 'https://oni4042307.github.io/lirio/', text: 'ábrelo ♡' } },
+  { ico: 'stickers/d07.png', title: 'Día 7',  msg: 'Inmortalicemos todos, flores eternas como mi amor por ti', img: '',
+    link: { url: 'https://oni4042307.github.io/orquideas/', text: 'ábrelo ♡' } },
   { ico: 'stickers/d08.png', title: 'Día 8',  msg: 'Mensaje del día 8',  img: '' },
   { ico: 'stickers/d09.png', title: 'Día 9',  msg: 'Mensaje del día 9',  img: '' },
   { ico: 'stickers/d10.png', title: 'Día 10', msg: 'Mensaje del día 10', img: '' },
@@ -440,6 +460,9 @@ function onDoor(day, b) {
   const link = document.getElementById('m-link');
   link.hidden = !d.link;
   if (d.link) { link.href = d.link.url; link.textContent = d.link.text; }
+  const mc = document.getElementById('m-carta');
+  mc.hidden = !d.carta;
+  mc.onclick = () => { const c = document.getElementById('carta'); c.querySelector('.body').textContent = d.carta; c.showModal(); };
   const img = document.getElementById('m-img');
   img.hidden = !d.img;
   if (d.img) img.src = d.img;
@@ -449,6 +472,7 @@ function onDoor(day, b) {
   render();
 }
 document.getElementById('m-close').addEventListener('click', () => document.getElementById('modal').close());
+document.getElementById('c-close').addEventListener('click', () => document.getElementById('carta').close());
 
 /* ---------- Música: arranca con el primer toque; el reproductor la pausa ---------- */
 const bgm = document.getElementById('bgm');
