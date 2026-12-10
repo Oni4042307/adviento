@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Caja de música ♪</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@1,600&family=Great+Vibes&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; }
+  :root { --ink: #111; --paper: #fff; --bg: #fafafa; }
+  body { background: var(--bg); color: var(--ink); font-family: 'Playfair Display', serif; overflow: hidden; display: flex; flex-direction: column; align-items: center;
+         padding: 0 16px; user-select: none; -webkit-tap-highlight-color: transparent; transition: color 2s; }
+  /* Fondo romántico ochentero: aparece encima del blanco y negro */
+  body::before { content: ''; position: fixed; inset: 0; z-index: -1; opacity: 0; transition: opacity 2.5s;
+                 background: radial-gradient(ellipse at 50% 110%, #ffb38a 0%, #e0577f 30%, #8a2a6b 60%, #2b0b3f 100%); }
+  body.sonando { --ink: #ffe3ef; --paper: rgba(255, 255, 255, .08); }
+  body.sonando::before { opacity: 1; }
+
+  h1 { margin-top: 8vh; font-size: clamp(2.2rem, 10vw, 3rem); font-weight: 600; font-style: italic; text-align: center; color: #6b2fb0; transition: all 2s; }
+  .sonando h1 { font-family: 'Great Vibes', cursive; font-style: normal; font-weight: 400; font-size: clamp(3rem, 14vw, 4.2rem);
+                background: linear-gradient(180deg, #fff 10%, #dcb8ff 45%, #9b4dff 55%, #f3e6ff 90%); -webkit-background-clip: text; background-clip: text; color: transparent;
+                filter: drop-shadow(0 0 10px rgba(170, 100, 255, .8)); }
+  #hint { margin-top: 6px; min-height: 1.8rem; font-size: 1.2rem; text-align: center; opacity: .8; }
+
+  svg { width: min(96vw, 440px); margin: auto 0 10vh; overflow: visible; touch-action: none; cursor: grab; }
+  svg:active { cursor: grabbing; }
+  .ln { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: stroke 2s; }
+  .fl { fill: var(--paper); stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; transition: stroke 2s, fill 2s; }
+  .ink { fill: var(--ink); transition: fill 2s; }
+  .pol { fill: #fff; stroke: var(--ink); stroke-width: 2; transition: stroke 2s; }
+  #progreso { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; opacity: .55; transition: stroke 2s; }
+  .sonando #progreso { opacity: 0; }
+  .sonando svg { filter: drop-shadow(0 0 10px rgba(255, 140, 190, .55)); cursor: default; }
+  #pins { animation: rodar 2.4s linear infinite; animation-play-state: paused; }
+  .sonando #pins { animation-play-state: running; }
+  @keyframes rodar { to { transform: translateX(-110px); } }
+
+  .brillo { position: fixed; color: #fff; pointer-events: none; opacity: 0; text-shadow: 0 0 8px #ff8cc6; transition: opacity 2s; animation: titila 2.2s ease-in-out infinite alternate; }
+  .sonando .brillo { opacity: 1; }
+  @keyframes titila { from { transform: scale(.6); filter: brightness(.7); } to { transform: scale(1.1); } }
+</style>
+</head>
+<body>
+<h1>Caja de música</h1>
+<p id="hint" role="status">dale vueltas a la manivela ↻</p>
+
+<svg id="caja" viewBox="0 -60 340 360" aria-label="Caja de música con manivela">
+  <defs>
+    <clipPath id="ventana"><rect x="88" y="198" width="114" height="44" rx="4"/></clipPath>
+    <clipPath id="revela"><rect id="rev" x="88" y="140" width="144" height="0"/></clipPath>
+  </defs>
+  <!-- la tapa vive aquí cuando está abierta (detrás de todo) -->
+  <g id="atras"></g>
+  <g id="adorno" opacity="0">
+    <polygon class="ln" points="84,117 266,117 276,50 94,50" stroke-dasharray="3 5"/>
+    <path class="ln" d="M181 100 C 160 86, 158 66, 172 64 C 178 63, 181 68, 181 72 C 181 68, 184 63, 190 64 C 204 66, 202 86, 181 100 Z"/>
+  </g>
+  <!-- cuerpo -->
+  <polygon class="fl" points="40,150 70,125 280,125 250,150"/>
+  <!-- foto que sale desenrollándose del centro de la caja -->
+  <g clip-path="url(#revela)">
+    <rect class="pol" x="95" y="-45" width="130" height="185" rx="2"/>
+    <image href="foto.jpg" x="103" y="-37" width="114" height="140" preserveAspectRatio="xMidYMid slice"/>
+  </g>
+  <rect id="rollo" class="pol" x="90" y="135" width="140" height="10" rx="5" opacity="0"/>
+  <polygon class="fl" points="250,150 280,125 280,245 250,270"/>
+  <rect class="fl" x="40" y="150" width="210" height="120"/>
+  <rect class="ln" x="50" y="160" width="190" height="100" rx="3"/>
+  <path class="ln" d="M60 172 q 12 -8 24 0 M206 172 q 12 -8 24 0 M60 248 q 12 8 24 0 M206 248 q 12 8 24 0"/>
+  <ellipse class="fl" cx="54" cy="274" rx="10" ry="4"/><ellipse class="fl" cx="236" cy="274" rx="10" ry="4"/>
+  <!-- ventana: cilindro con púas y peine -->
+  <rect class="fl" x="88" y="198" width="114" height="44" rx="4"/>
+  <g clip-path="url(#ventana)">
+    <rect class="fl" x="90" y="202" width="110" height="20" rx="8"/>
+    <g id="pins"></g>
+    <path class="ln" stroke-width="1.5" d="M96 228 v12 M104 228 v12 M112 228 v12 M120 228 v12 M128 228 v12 M136 228 v12 M144 228 v12 M152 228 v12 M160 228 v12 M168 228 v12 M176 228 v12 M184 228 v12 M192 228 v12"/>
+  </g>
+  <!-- manivela -->
+  <line class="ln" x1="265" y1="190" x2="292" y2="190" stroke-width="4"/>
+  <circle id="progreso" cx="292" cy="190" r="42"/>
+  <g id="manivela">
+    <line class="ln" x1="292" y1="190" x2="292" y2="160" stroke-width="5"/>
+    <circle class="fl" cx="292" cy="190" r="7"/>
+    <rect class="fl" x="286" y="146" width="12" height="18" rx="6"/>
+  </g>
+  <!-- y aquí cuando está cerrada (encima de la caja) -->
+  <g id="frente"><polygon id="tapa" class="fl" points=""/></g>
+</svg>
+
+<audio id="musica" src="cancion.mp3" preload="auto"></audio>
+
+<script>
+'use strict';
+const svg = document.getElementById('caja'), manivela = document.getElementById('manivela'), progreso = document.getElementById('progreso');
+const hint = document.getElementById('hint'), audio = document.getElementById('musica'), NS = 'http://www.w3.org/2000/svg';
+
+// Púas del cilindro (dos copias seguidas para que rueden sin corte)
+const pins = document.getElementById('pins');
+for (let i = 0; i < 26; i++) {
+  const x = 92 + Math.random() * 106, y = 205 + Math.random() * 14;
+  for (const dx of [0, 110]) {
+    const c = document.createElementNS(NS, 'circle');
+    c.setAttribute('cx', x + dx); c.setAttribute('cy', y); c.setAttribute('r', 1.4); c.setAttribute('class', 'ink');
+    pins.append(c);
+  }
+}
+// Brillitos que aparecen al sonar
+for (let i = 0; i < 26; i++) {
+  const b = document.createElement('span');
+  b.className = 'brillo'; b.textContent = '✦';
+  b.style.left = Math.random() * 100 + 'vw'; b.style.top = Math.random() * 100 + 'vh';
+  b.style.fontSize = 8 + Math.random() * 14 + 'px'; b.style.animationDelay = Math.random() * 2 + 's';
+  document.body.append(b);
+}
+
+const P = { x: 292, y: 190 }, VUELTAS = 10, L = 2 * Math.PI * 42;
+progreso.style.strokeDasharray = L;
+let drag = false, last = 0, rot = 0, cuerda = 0, sonando = false, desbloqueado = false;
+
+const angulo = (e) => {
+  const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse());
+  return Math.atan2(p.y - P.y, p.x - P.x) * 180 / Math.PI;
+};
+function dibujar() {
+  manivela.setAttribute('transform', `rotate(${rot} ${P.x} ${P.y})`);
+  progreso.style.strokeDashoffset = L * (1 - cuerda);
+}
+function desbloquear() {   // iPhone solo deja sonar audio que se tocó dentro de un gesto
+  if (desbloqueado) return;
+  desbloqueado = true;
+  audio.muted = true;
+  audio.play().then(() => { audio.pause(); audio.currentTime = 0; audio.muted = false; }).catch(() => { audio.muted = false; });
+}
+// Tapa: se interpola entre cerrada (sobre la caja) y abierta (bisagra atrás)
+const tapaEl = document.getElementById('tapa'), adorno = document.getElementById('adorno');
+const CERRADA = [[70, 119], [280, 119], [250, 144], [40, 144]], ABIERTA = [[70, 125], [280, 125], [292, 40], [82, 40]];
+function tapa(p) {
+  tapaEl.setAttribute('points', CERRADA.map(([x, y], i) => `${x + (ABIERTA[i][0] - x) * p},${y + (ABIERTA[i][1] - y) * p}`).join(' '));
+  document.getElementById(p > .5 ? 'atras' : 'frente').append(tapaEl);   // al pasar la vertical queda detrás de la foto
+  adorno.setAttribute('opacity', Math.max(0, (p - .8) * 5));
+}
+// Foto: se revela de abajo hacia arriba con un rollito en el borde
+const rev = document.getElementById('rev'), rollo = document.getElementById('rollo');
+function foto(p) {
+  const h = p * 185;
+  rev.setAttribute('y', 140 - h); rev.setAttribute('height', h);
+  rollo.setAttribute('y', 135 - h); rollo.setAttribute('opacity', p > 0 && p < 1 ? 1 : 0);
+}
+const animar = (desde, hasta, dur, fn) => new Promise((fin) => {
+  const t0 = performance.now();
+  (function paso(t) {
+    const k = Math.min(1, (t - t0) / dur), e = k < .5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2;
+    fn(desde + (hasta - desde) * e);
+    k < 1 ? requestAnimationFrame(paso) : fin();
+  })(t0);
+});
+tapa(0); foto(0);
+
+async function abrir() { await animar(0, 1, 1400, tapa); await animar(0, 1, 2800, foto); }
+async function cerrar() { await animar(1, 0, 1600, foto); await animar(1, 0, 1200, tapa); }
+
+function sonar() {
+  abrir();
+  sonando = true;
+  document.body.classList.add('sonando');
+  hint.textContent = '♪';
+  audio.currentTime = 0;
+  audio.play().catch(() => { hint.textContent = 'toca la caja para escucharla ♪'; svg.addEventListener('click', () => audio.play(), { once: true }); });
+  (function girar() { if (!sonando) return; rot += .6; dibujar(); requestAnimationFrame(girar); })();
+}
+audio.addEventListener('ended', () => {
+  sonando = false; cuerda = 0; dibujar();
+  cerrar();
+  document.body.classList.remove('sonando');
+  hint.textContent = 'dale cuerda otra vez ↻';
+});
+
+svg.addEventListener('pointerdown', (e) => {
+  desbloquear();
+  if (sonando) return;
+  drag = true; last = angulo(e);
+  svg.setPointerCapture(e.pointerId);
+});
+svg.addEventListener('pointermove', (e) => {
+  if (!drag || sonando) return;
+  const a = angulo(e), d = ((a - last + 540) % 360) - 180;
+  last = a; rot += d;
+  cuerda = Math.min(1, cuerda + Math.abs(d) / (360 * VUELTAS));
+  hint.textContent = `dándole cuerda… ${Math.round(cuerda * 100)}%`;
+  dibujar();
+  if (cuerda >= 1) { drag = false; sonar(); }
+});
+for (const ev of ['pointerup', 'pointercancel']) svg.addEventListener(ev, () => { drag = false; });
+dibujar();
+</script>
+</body>
+</html>
