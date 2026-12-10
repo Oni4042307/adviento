@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>11:11 ✨</title>
+<link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Caveat:wght@700&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; }
+  body { background: radial-gradient(ellipse at 50% 115%, #3d1f60 0%, #1a0e33 45%, #07051a 100%); color: #fff; font-family: 'Caveat', cursive;
+         overflow: hidden; display: flex; flex-direction: column; align-items: center; padding: 0 16px; -webkit-tap-highlight-color: transparent; }
+  #stars { position: fixed; top: 0; left: 0; width: 1.5px; height: 1.5px; border-radius: 50%; pointer-events: none; animation: tw 3s ease-in-out infinite alternate; }
+  @keyframes tw { to { opacity: .55; } }
+  h1 { font-family: 'Permanent Marker', cursive; font-weight: 400; font-size: clamp(3rem, 16vw, 4.5rem); margin-top: 9vh; color: #e8f7ff; transform: rotate(-2deg); animation: neon 4s infinite;
+       text-shadow: 0 0 4px #fff, 0 0 10px #5ad8ff, 0 0 22px #1ea7ff, 0 0 40px #1e6bff, 0 0 70px #1e6bff; }
+  @keyframes neon { 0%, 18%, 22%, 62%, 64%, 100% { opacity: 1; } 20%, 63% { opacity: .55; } }
+  p.sub { font-size: 1.7rem; color: #e0aaff; margin-top: 8px; text-align: center; }
+
+  .hoja { margin-top: 5vh; width: min(100%, 380px); padding: 24px 22px 20px; border-radius: 4px; color: #3b2352; text-align: center;
+          background: repeating-linear-gradient(#fdf6e3 0 33px, #e8dcc0 33px 34px); box-shadow: 0 10px 30px rgba(0, 0, 0, .6); transition: transform 1.2s ease-in, opacity 1.2s ease-in; }
+  textarea { width: 100%; min-height: 136px; border: 0; background: none; resize: none; outline: none; font: 700 1.6rem/34px 'Caveat', cursive; color: #3b2352; }
+  textarea::placeholder { color: #9a85ad; }
+  button { margin-top: 12px; border: 0; border-radius: 999px; padding: 10px 26px; font: 700 1.5rem 'Caveat', cursive; color: #fff; cursor: pointer;
+           background: linear-gradient(90deg, #7b2ff7, #1e8bff); box-shadow: 0 0 18px rgba(90, 160, 255, .6); }
+  button:disabled { opacity: .5; cursor: default; }
+  #err { min-height: 1.6rem; margin-top: 8px; font-size: 1.3rem; color: #b0306a; }
+
+  .sent .hoja { transform: translateY(-70vh) scale(.1) rotate(25deg); opacity: 0; }
+  #fin { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 24px;
+         font-size: 2.2rem; color: #e8f7ff; opacity: 0; pointer-events: none; transition: opacity 1s 1.4s; text-shadow: 0 0 12px #5ad8ff; }
+  .sent #fin { opacity: 1; }
+  #fin b { display: block; font-size: 3.2rem; color: #ffe27a; text-shadow: 0 0 14px #ffb84a; }
+  .fugaz { position: fixed; top: 12vh; left: -20vw; width: 140px; height: 2px; border-radius: 2px; opacity: 0; pointer-events: none;
+           background: linear-gradient(90deg, transparent, #fff); box-shadow: 0 0 8px #fff; transform: rotate(18deg); }
+  .sent .fugaz { animation: fugaz 1.6s 1s ease-out forwards; }
+  @keyframes fugaz { 0% { opacity: 1; transform: translate(0, 0) rotate(18deg); } 100% { opacity: 0; transform: translate(140vw, 46vh) rotate(18deg); } }
+</style>
+</head>
+<body>
+<div id="stars"></div>
+<h1>11:11</h1>
+<p class="sub">Cierra los ojos y pide un deseo</p>
+<form class="hoja" id="f">
+  <textarea id="t" maxlength="1000" placeholder="Deseo que…" required></textarea>
+  <button type="submit" id="b">mandarlo al universo ✨</button>
+  <p id="err" role="status"></p>
+</form>
+<div class="fugaz"></div>
+<div id="fin"><b>Deseo enviado ✨</b>el universo ya lo tiene,<br>y yo también ♡</div>
+
+<script>
+'use strict';
+// Estrellas de fondo
+const s = [];
+for (let i = 0; i < 140; i++) s.push(`${Math.random() * 100}vw ${Math.random() * 100}vh rgba(255,255,255,${(.3 + Math.random() * .7).toFixed(2)})`);
+document.getElementById('stars').style.boxShadow = s.join(',');
+
+// ponytail: ntfy.sh público; el canal solo es privado porque su nombre es aleatorio
+const CANAL = 'https://ntfy.sh/nita-1111-7041b4ef1a14?title=Deseo%2011%3A11&tags=sparkles';
+const f = document.getElementById('f'), t = document.getElementById('t'), b = document.getElementById('b'), err = document.getElementById('err');
+f.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const deseo = t.value.trim();
+  if (!deseo) return;
+  b.disabled = true; err.textContent = '';
+  try {
+    const r = await fetch(CANAL, { method: 'POST', body: deseo });
+    if (!r.ok) throw new Error(r.status);
+    document.body.classList.add('sent');
+  } catch {
+    err.textContent = 'no salió, inténtalo otra vez ♡';
+    b.disabled = false;
+  }
+});
+</script>
+</body>
+</html>
