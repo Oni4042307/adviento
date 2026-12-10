@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Caja de música ♪</title>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@1,600&family=Great+Vibes&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@1,600&family=Great+Vibes&family=Caveat:wght@700&display=swap" rel="stylesheet">
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
   html, body { height: 100%; }
@@ -60,8 +60,11 @@
   <polygon class="fl" points="40,150 70,125 280,125 250,150"/>
   <!-- foto que sale desenrollándose del centro de la caja -->
   <g clip-path="url(#revela)">
-    <rect class="pol" x="95" y="-45" width="130" height="185" rx="2"/>
-    <image href="foto.jpg" x="103" y="-37" width="114" height="140" preserveAspectRatio="xMidYMid slice"/>
+    <rect class="pol" x="95" y="-58" width="130" height="198" rx="2"/>
+    <image href="foto.jpg" x="103" y="-50" width="114" height="125" preserveAspectRatio="xMidYMid slice"/>
+    <text x="160" text-anchor="middle" font-family="Caveat, cursive" font-weight="700" font-size="12.5" fill="#6b2fb0">
+      <tspan x="160" y="93">Y te quiero más de lo</tspan><tspan x="160" y="108">que cualquier canción</tspan><tspan x="160" y="123">tonta podría expresar</tspan>
+    </text>
   </g>
   <rect id="rollo" class="pol" x="90" y="135" width="140" height="10" rx="5" opacity="0"/>
   <polygon class="fl" points="250,150 280,125 280,245 250,270"/>
@@ -143,7 +146,7 @@ function tapa(p) {
 // Foto: se revela de abajo hacia arriba con un rollito en el borde
 const rev = document.getElementById('rev'), rollo = document.getElementById('rollo');
 function foto(p) {
-  const h = p * 185;
+  const h = p * 198;
   rev.setAttribute('y', 140 - h); rev.setAttribute('height', h);
   rollo.setAttribute('y', 135 - h); rollo.setAttribute('opacity', p > 0 && p < 1 ? 1 : 0);
 }
