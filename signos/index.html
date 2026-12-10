@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Géminis + Leo ✨</title>
+<link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Caveat:wght@700&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { min-height: 100%; }
+  body { background: #000; color: #fff; font-family: 'Caveat', cursive;
+         display: flex; flex-direction: column; align-items: center; padding: 0 16px 40px; user-select: none; -webkit-tap-highlight-color: transparent; }
+  #stars { position: fixed; top: 0; left: 0; width: 1px; height: 1px; border-radius: 50%; pointer-events: none; animation: tw 3s ease-in-out infinite alternate; }
+  @keyframes tw { to { opacity: .55; } }
+  h1 { font-family: 'Permanent Marker', cursive; font-weight: 400; font-size: clamp(2rem, 9vw, 2.8rem); margin-top: 6vh; text-align: center; color: #e8f7ff; transform: rotate(-2deg);
+       text-shadow: 0 0 4px #fff, 0 0 10px #5ad8ff, 0 0 22px #1ea7ff, 0 0 40px #1e6bff; }
+
+  .par { display: flex; align-items: center; gap: 10px; margin-top: 4vh; }
+  .signo { width: 140px; padding: 16px 10px; border-radius: 18px; text-align: center; background: rgba(255, 255, 255, .06); border: 1.5px solid rgba(255, 255, 255, .18); transition: transform 1s; }
+  .signo i { display: block; font-style: normal; font-size: 3.4rem; line-height: 1.1; }
+  .signo b { display: block; font-size: 1.8rem; }
+  .signo span { display: block; font-size: 1.15rem; color: #d7c4ef; line-height: 1.2; }
+  .aire i { color: #9fd8ff; text-shadow: 0 0 14px #5ad8ff; }
+  .fuego i { color: #ffb84a; text-shadow: 0 0 14px #ff7a2e; }
+  .mas { font-size: 2.2rem; color: #e0aaff; }
+  .unidos .aire { transform: translateX(14px) rotate(-4deg); }
+  .unidos .fuego { transform: translateX(-14px) rotate(4deg); }
+
+  #calc { margin-top: 4vh; border: 0; border-radius: 999px; padding: 10px 26px; font: 700 1.6rem 'Caveat', cursive; color: #fff; cursor: pointer;
+          background: linear-gradient(90deg, #1e8bff, #7b2ff7, #ff7a2e); box-shadow: 0 0 18px rgba(160, 110, 255, .6); }
+  #calc:disabled { opacity: 0; pointer-events: none; transition: opacity .4s; }
+
+  .medidor { width: min(100%, 340px); height: 18px; margin-top: 3vh; border-radius: 9px; background: rgba(255, 255, 255, .1); overflow: hidden; opacity: 0; transition: opacity .4s; }
+  .medidor div { width: 0; height: 100%; background: linear-gradient(90deg, #5ad8ff, #b07bff, #ffb84a); box-shadow: 0 0 12px #b07bff; }
+  #pct { font-family: 'Permanent Marker', cursive; font-size: 2.6rem; margin-top: 8px; min-height: 3.2rem; color: #ffe27a; text-shadow: 0 0 14px #ffb84a; }
+  .calc .medidor { opacity: 1; }
+  .ch { position: fixed; color: #ff7ab8; font-size: 1.5rem; pointer-events: none; text-shadow: 0 0 8px #ff4f9a; animation: ch 1.8s ease-out forwards; }
+  @keyframes ch { 0% { transform: translate(-50%, -50%) scale(0); opacity: 0; }
+                  30% { transform: translate(-50%, -50%) scale(1.2); opacity: 1; }
+                  100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(.8); opacity: 0; } }
+
+  #lectura { width: min(100%, 380px); margin-top: 1vh; padding: 22px 22px 18px; border-radius: 4px; color: #3b2352; text-align: center; font-size: 1.5rem; line-height: 1.3;
+             background: repeating-linear-gradient(#fdf6e3 0 33px, #e8dcc0 33px 34px); box-shadow: 0 10px 30px rgba(0, 0, 0, .6);
+             opacity: 0; transform: translateY(20px); transition: opacity .9s, transform .9s; }
+  #lectura p + p { margin-top: 12px; }
+  #lectura .fin { font-size: 1.8rem; color: #b0306a; }
+  .listo #lectura { opacity: 1; transform: none; }
+</style>
+</head>
+<body>
+<div id="stars"></div>
+<h1>Lo que dicen las estrellas</h1>
+<div class="par">
+  <div class="signo aire"><i>♊</i><b>Géminis</b><span>tú · 20 de junio</span></div>
+  <div class="mas">+</div>
+  <div class="signo fuego"><i>♌</i><b>Leo</b><span>yo · 23 de julio</span></div>
+</div>
+<button type="button" id="calc">calcular compatibilidad ✨</button>
+<div class="medidor"><div id="barra"></div></div>
+<p id="pct" role="status"></p>
+<div id="lectura">
+  <p>Tú naciste el último día de Géminis y yo el primero de Leo porque hicimos hasta lo imposible para estar cerca del otro.</p>
+  <p class="fin">Te amo mi LuNita &lt;3</p>
+</div>
+
+<script>
+'use strict';
+const s = [];
+// Estrellas pequeñas y tenues
+for (let i = 0; i < 220; i++) s.push(`${Math.random() * 100}vw ${Math.random() * 100}vh rgba(255,255,255,${(.12 + Math.random() * .38).toFixed(2)})`);
+document.getElementById('stars').style.boxShadow = s.join(',');
+
+const btn = document.getElementById('calc'), barra = document.getElementById('barra'), pct = document.getElementById('pct');
+const esperar = (ms) => new Promise((r) => setTimeout(r, ms));
+const contar = (desde, hasta, dur) => new Promise((fin) => {
+  const t0 = performance.now();
+  (function paso(t) {
+    const k = Math.min(1, (t - t0) / dur), v = Math.round(desde + (hasta - desde) * (1 - (1 - k) ** 2));
+    barra.style.width = Math.min(v, 100) + '%';
+    pct.textContent = v + '%';
+    k < 1 ? requestAnimationFrame(paso) : fin();
+  })(t0);
+});
+function corazones() {
+  const r = pct.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  for (let i = 0; i < 12; i++) {
+    const a = Math.PI * 2 * i / 12, c = document.createElement('span');
+    c.className = 'ch'; c.textContent = '♥';
+    c.style.left = cx + Math.cos(a) * 70 + 'px'; c.style.top = cy + Math.sin(a) * 38 + 'px';
+    c.style.setProperty('--dx', Math.cos(a) * 30 + 'px'); c.style.setProperty('--dy', Math.sin(a) * 30 - 20 + 'px');
+    c.style.animationDelay = i * 70 + 'ms';
+    document.body.append(c);
+    setTimeout(() => c.remove(), 2800);
+  }
+}
+btn.addEventListener('click', async () => {
+  btn.disabled = true;
+  document.body.classList.add('calc', 'unidos');
+  await contar(0, 69, 2200);
+  corazones();                              // pausa con guiño: corazones rosas alrededor del 69%
+  await esperar(1800);
+  await contar(69, 111, 1600);              // 111%: se pasa del máximo, como el 11:11
+  pct.textContent = '111% compatibles';
+  document.body.classList.add('listo');
+});
+</script>
+</body>
+</html>
