@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Galleta de la fortuna 🥠</title>
+<link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Caveat:wght@700&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; }
+  body { background: radial-gradient(ellipse at 50% 115%, #3d1f60 0%, #1a0e33 45%, #07051a 100%); color: #fff; font-family: 'Caveat', cursive;
+         overflow: hidden; display: flex; flex-direction: column; align-items: center; padding: 0 16px; user-select: none; -webkit-tap-highlight-color: transparent; }
+  #stars { position: fixed; top: 0; left: 0; width: 1.5px; height: 1.5px; border-radius: 50%; pointer-events: none; animation: tw 3s ease-in-out infinite alternate; }
+  @keyframes tw { to { opacity: .55; } }
+  h1 { font-family: 'Permanent Marker', cursive; font-weight: 400; font-size: clamp(2rem, 9vw, 2.8rem); margin-top: 8vh; text-align: center; color: #e8f7ff; transform: rotate(-2deg);
+       text-shadow: 0 0 4px #fff, 0 0 10px #5ad8ff, 0 0 22px #1ea7ff, 0 0 40px #1e6bff; }
+  #hint { font-size: 1.6rem; color: #e0aaff; margin-top: 6px; text-align: center; }
+
+  #galleta { position: relative; width: 220px; height: 170px; margin-top: 10vh; cursor: pointer; animation: bob 2.4s ease-in-out infinite; }
+  #galleta span { position: absolute; inset: 0; font-size: 150px; line-height: 170px; text-align: center; transition: transform .9s cubic-bezier(.3, 1.5, .5, 1), opacity .9s; }
+  #galleta .izq { clip-path: inset(0 50% 0 0); }
+  #galleta .der { clip-path: inset(0 0 0 50%); }
+  .rota #galleta { animation: none; cursor: default; }
+  .rota .izq { transform: translate(-70px, 40px) rotate(-35deg); opacity: .85; }
+  .rota .der { transform: translate(70px, 40px) rotate(35deg); opacity: .85; }
+  @keyframes bob { 50% { transform: translateY(-10px) rotate(3deg); } }
+  .shake { animation: shake .4s !important; }
+  @keyframes shake { 25% { transform: rotate(-10deg); } 75% { transform: rotate(10deg); } }
+
+  #papel { width: min(100%, 360px); margin-top: -40px; padding: 18px 20px; border-radius: 3px; text-align: center; color: #3b2352; font-size: 1.7rem; line-height: 1.25;
+           background: #fffaf0; box-shadow: 0 6px 20px rgba(0, 0, 0, .5); transform: scaleX(0) rotate(-3deg); opacity: 0; transition: transform .8s .5s cubic-bezier(.3, 1.4, .5, 1), opacity .4s .5s; }
+  #papel small { display: block; margin-top: 10px; font-size: 1.1rem; color: #b0306a; letter-spacing: 2px; }
+  .rota #papel { transform: scaleX(1) rotate(-3deg); opacity: 1; }
+  #otra { margin-top: 22px; border: 0; background: none; color: #e0aaff; font: 700 1.5rem 'Caveat', cursive; text-decoration: underline; cursor: pointer; opacity: 0; transition: opacity .5s 1.4s; }
+  .rota #otra { opacity: 1; }
+</style>
+</head>
+<body>
+<div id="stars"></div>
+<h1>Tu fortuna de hoy</h1>
+<p id="hint">rómpela con un toque ♡</p>
+<div id="galleta" role="button" aria-label="Romper la galleta"><span class="izq">🥠</span><span class="der">🥠</span></div>
+<p id="papel" role="status"></p>
+<button type="button" id="otra">otra galleta ↻</button>
+
+<script>
+'use strict';
+const s = [];
+for (let i = 0; i < 140; i++) s.push(`${Math.random() * 100}vw ${Math.random() * 100}vh rgba(255,255,255,${(.3 + Math.random() * .7).toFixed(2)})`);
+document.getElementById('stars').style.boxShadow = s.join(',');
+
+const FORTUNAS = [
+  'Pronto vas a recibir un beso que no esperas.',
+  'Alguien te va a amar hasta el último latir de su corazón. Spoiler: ya empezó.',
+  'En tu futuro veo un viaje, muchas risas y a alguien muy guapo a tu lado.',
+  'Tu número de la suerte es el 11:11.',
+  'Hoy alguien piensa en ti más de lo normal (y lo normal ya es muchísimo).',
+  'Las flores que te regalen nunca se van a marchitar.',
+  'Lo mejor de este año todavía no ha pasado.',
+  'Vas a ganar la próxima discusión. Bueno… quizá.',
+];
+const g = document.getElementById('galleta'), papel = document.getElementById('papel');
+let usadas = [];
+function romper() {
+  if (document.body.classList.contains('rota')) return;
+  g.classList.add('shake');
+  setTimeout(() => {
+    g.classList.remove('shake');
+    if (usadas.length === FORTUNAS.length) usadas = [];
+    const libres = FORTUNAS.filter((f) => !usadas.includes(f));
+    const f = libres[Math.floor(Math.random() * libres.length)];
+    usadas.push(f);
+    papel.innerHTML = `${f}<small>números de la suerte: 11 · 11 · 24</small>`;
+    document.body.classList.add('rota');
+    document.getElementById('hint').textContent = 'la galleta nunca miente ✨';
+  }, 400);
+}
+g.addEventListener('click', romper);
+document.getElementById('otra').addEventListener('click', () => document.body.classList.remove('rota'));
+</script>
+</body>
+</html>

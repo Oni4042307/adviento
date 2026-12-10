@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Constelación Nita ✨</title>
+<link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Caveat:wght@700&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; }
+  body { background: radial-gradient(ellipse at 50% 115%, #3d1f60 0%, #1a0e33 45%, #07051a 100%); color: #fff; font-family: 'Caveat', cursive;
+         overflow: hidden; display: flex; flex-direction: column; align-items: center; padding: 0 16px; user-select: none; -webkit-tap-highlight-color: transparent; }
+  #stars { position: fixed; top: 0; left: 0; width: 1.5px; height: 1.5px; border-radius: 50%; pointer-events: none; animation: tw 3s ease-in-out infinite alternate; }
+  @keyframes tw { to { opacity: .55; } }
+  h1 { font-family: 'Permanent Marker', cursive; font-weight: 400; font-size: clamp(2rem, 9vw, 2.8rem); margin-top: 7vh; text-align: center; color: #e8f7ff; transform: rotate(-2deg);
+       text-shadow: 0 0 4px #fff, 0 0 10px #5ad8ff, 0 0 22px #1ea7ff, 0 0 40px #1e6bff; }
+  #hint { font-size: 1.6rem; color: #e0aaff; margin-top: 6px; text-align: center; min-height: 2.2rem; }
+  svg { width: min(92vw, 420px); margin-top: 4vh; overflow: visible; }
+  line { stroke: #9fd8ff; stroke-width: 1.4; stroke-linecap: round; filter: drop-shadow(0 0 4px #5ad8ff); stroke-dasharray: 200; stroke-dashoffset: 200; animation: draw .6s forwards; }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  .st { fill: #fff; cursor: pointer; transition: r .3s; filter: drop-shadow(0 0 3px #fff); }
+  .st.next { animation: pulse 1s ease-in-out infinite; fill: #ffe27a; }
+  .st.on { fill: #ffe27a; filter: drop-shadow(0 0 6px #ffb84a); }
+  @keyframes pulse { 50% { r: 7; } }
+  .hit { fill: transparent; cursor: pointer; }
+  #fin { margin-top: 3vh; text-align: center; font-size: 1.9rem; line-height: 1.25; color: #e8f7ff; opacity: 0; transition: opacity 1.2s .4s; text-shadow: 0 0 12px #5ad8ff; }
+  #fin b { display: block; font-family: 'Permanent Marker', cursive; font-weight: 400; font-size: 2.4rem; color: #ffe27a; text-shadow: 0 0 14px #ffb84a; }
+  .listo #fin { opacity: 1; }
+  .listo svg { animation: glow 2.5s ease-in-out infinite; }
+  @keyframes glow { 50% { filter: drop-shadow(0 0 14px #5ad8ff); } }
+</style>
+</head>
+<body>
+<div id="stars"></div>
+<h1>Une las estrellas</h1>
+<p id="hint">toca la estrella que brilla ✨</p>
+<svg id="cielo" viewBox="-110 -90 220 200" aria-label="Constelación"></svg>
+<p id="fin"><b>Constelación Nita</b>la descubrí el día que te conocí,<br>y desde entonces solo miro ese cielo ♡</p>
+
+<script>
+'use strict';
+const s = [];
+for (let i = 0; i < 140; i++) s.push(`${Math.random() * 100}vw ${Math.random() * 100}vh rgba(255,255,255,${(.3 + Math.random() * .7).toFixed(2)})`);
+document.getElementById('stars').style.boxShadow = s.join(',');
+
+// 12 estrellas sobre la curva de un corazón
+const N = 12, P = [];
+for (let i = 0; i < N; i++) {
+  const t = Math.PI * 2 * i / N;
+  P.push([16 * Math.sin(t) ** 3 * 5.6, -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) * 5.6]);
+}
+const svg = document.getElementById('cielo'), NS = 'http://www.w3.org/2000/svg';
+const lines = document.createElementNS(NS, 'g');
+svg.append(lines);
+const st = P.map(([x, y], i) => {
+  const c = document.createElementNS(NS, 'circle');
+  c.setAttribute('cx', x); c.setAttribute('cy', y); c.setAttribute('r', 4); c.setAttribute('class', 'st');
+  const h = document.createElementNS(NS, 'circle');
+  h.setAttribute('cx', x); h.setAttribute('cy', y); h.setAttribute('r', 16); h.setAttribute('class', 'hit');
+  h.addEventListener('click', () => tocar(i));
+  svg.append(c, h);
+  return c;
+});
+let k = 0;
+st[0].classList.add('next');
+function linea(a, b) {
+  const l = document.createElementNS(NS, 'line');
+  l.setAttribute('x1', P[a][0]); l.setAttribute('y1', P[a][1]); l.setAttribute('x2', P[b][0]); l.setAttribute('y2', P[b][1]);
+  lines.append(l);
+}
+function tocar(i) {
+  if (i !== k || k >= N) return;
+  st[i].classList.replace('next', 'on');
+  if (i > 0) linea(i - 1, i);
+  k++;
+  if (k < N) { st[k].classList.add('next'); return; }
+  linea(N - 1, 0);
+  document.getElementById('hint').textContent = '';
+  document.body.classList.add('listo');
+}
+</script>
+</body>
+</html>
