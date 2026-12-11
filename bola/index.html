@@ -360,7 +360,7 @@ go.addEventListener('click', () => {                // la música solo puede arr
 });
 document.getElementById('re').addEventListener('click', () => {
   restart = true;
-  try { song.currentTime = 0; const p = song.play(); if (p && p.catch) p.catch(() => {}); } catch (_) {}
+  try { song.pause(); song.load(); const p = song.play(); if (p && p.catch) p.catch(() => {}); } catch (_) {}   // load() la deja en 0 aunque el navegador no permita adelantar/atrasar
 });
 function reset() {
   SKIP = 0; restart = false; shakeT = 0; autoShaken = hinted = false; dragYaw = dragPitch = 0; TRAIL.length = 0;
