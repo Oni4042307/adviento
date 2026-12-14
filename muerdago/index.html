@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#030608">
+<title>Bajo el muérdago 🌿</title>
+<link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Caveat:wght@700&display=swap" rel="stylesheet">
+<style>
+  html,body{margin:0;height:100%;background:#030608;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+  canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:pointer}
+  #txt{position:fixed;left:0;right:0;bottom:calc(11vh + env(safe-area-inset-bottom));text-align:center;pointer-events:none;padding:0 16px}
+  h1{margin:0;font-family:'Permanent Marker',cursive;font-weight:400;font-size:clamp(2rem,9vw,2.8rem);color:#f2fff4;transform:rotate(-2deg);
+     text-shadow:0 0 4px #fff,0 0 10px #5dff8f,0 0 22px #1ec85a,0 0 40px #ff2e4d}
+  #hint{margin:6px 0 0;font-family:'Caveat',cursive;font-weight:700;font-size:1.6rem;color:#e0aaff;min-height:2.2rem}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Muérdago en 3D, tócalo"></canvas>
+<div id="txt"><h1>Bajo el muérdago</h1><p id="hint" role="status">párate debajo y tócalo 💋</p></div>
+<script>
+(() => {
+'use strict';
+const cv = document.getElementById('c'), ctx = cv.getContext('2d', { alpha: false }), hint = document.getElementById('hint');
+const RAMP = ' .,:;irsXA253hMHGS#9B&@';
+const STEP = 0.007;                         // separación de puntos (más chico = más definición)
+const PIV = [0, 3.4, 0];                     // de aquí cuelga (fuera de pantalla)
+const KN = [0, 1.0, 0];                      // nudo del moño
+const rnd = (a, b) => a + Math.random() * (b - a);
+const vary = (c, a) => [c[0] + rnd(-a, a), c[1] + rnd(-a, a), c[2] + rnd(-a, a)];
+const lerp3 = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
+const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const norm = a => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
+const K = { red: [212, 42, 54], gold: [242, 193, 78], leafA: [92, 136, 46], leafB: [158, 190, 84], rib: [190, 214, 130],
+  stem: [128, 156, 64], berry: [214, 28, 44], dot: [70, 10, 18] };
+
+/* ---------- nube de puntos (posición, normal, color, momento en que aparece, tipo) ---------- */
+const P = [], N = [], C = [], T = [], F = [];   // F: 0 hoja, 1 baya (brillo perla), 2 cinta (satinada)
+function pt(p, n, c, t0, f) { P.push(p[0], p[1], p[2]); N.push(n[0], n[1], n[2]); C.push(c[0], c[1], c[2]); T.push(t0); F.push(f); }
+// superficie paramétrica u∈[0,1], v∈[-1,1]; normal por diferencias finitas
+function surf(fn, uLen, vLen, col, t0, f) {
+  const nu = Math.max(2, Math.ceil(uLen / STEP)), nv = Math.max(2, Math.ceil(vLen / STEP)), e = 1e-3;
+  for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) {
+    const u = i / nu, v = j / nv * 2 - 1, p = fn(u, v); if (!p) continue;
+    const du = sub(fn(Math.min(1, u + e), v) || p, fn(Math.max(0, u - e), v) || p);
+    const dv = sub(fn(u, Math.min(1, v + e)) || p, fn(u, Math.max(-1, v - e)) || p);
+    pt(p, norm(cross(du, dv)), col(u, v), t0(u, v), f);
+  }
+}
+function ball(c, r, col, t0, f) {
+  const n = Math.max(12, Math.ceil(4 * Math.PI * r * r / (STEP * STEP)));
+  for (let i = 0; i < n; i++) {
+    const y = 1 - 2 * (i + 0.5) / n, rr = Math.sqrt(1 - y * y), a = i * 2.399963, nn = [Math.cos(a) * rr, y, Math.sin(a) * rr];
+    pt([c[0] + nn[0] * r, c[1] + nn[1] * r, c[2] + nn[2] * r], nn, col(nn), t0 + Math.random() * 0.15, f);
+  }
+}
+const ribbonCol = (u, v) => Math.abs(v) > 0.78 ? vary(K.gold, 10) : vary(K.red, 12);
+
+// cinta de la que cuelga (se descuelga de arriba hacia abajo)
+surf((u, v) => [v * 0.018, KN[1] + 0.06 + u * 2.6, 0], 2.6, 0.036, ribbonCol, u => 0.2 + (1 - u) * 1.2, 2);
+// moño: dos lazos, nudo y dos colas con corte en V
+for (const s of [-1, 1]) {
+  surf((u, v) => {                                   // lazo relleno y abombado hacia el frente
+    const a = u * Math.PI * 2, r = (v + 1) / 2, ex = 0.14 * r * Math.cos(a), ey = 0.085 * r * Math.sin(a);
+    const x = s * 0.14 + ex * Math.cos(0.25) - s * ey * Math.sin(0.25), y = KN[1] + 0.06 + s * ex * Math.sin(0.25) + ey * Math.cos(0.25);
+    return [x, y, 0.05 * (1 - r * r) + 0.02 - 0.12 * Math.abs(x) / 0.3];
+  }, 0.72, 0.13, (u, v) => v > 0.72 ? vary(K.gold, 10) : vary(lerp3([150, 20, 32], K.red, (v + 1) / 2), 10), u => 1.5 + u * 0.6, 2);
+}
+ball([0, KN[1] + 0.04, 0.015], 0.042, () => vary(K.red, 10), 1.4, 2);
+// muérdago real (Viscum album): tallitos que se bifurcan, hojas angostas en pares en V y bayas en los nudos
+const add = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k];
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const rot = (v, k, a) => { const c = Math.cos(a), s = Math.sin(a), kv = cross(k, v), d = dot(k, v) * (1 - c); return [v[0] * c + kv[0] * s + k[0] * d, v[1] * c + kv[1] * s + k[1] * d, v[2] * c + kv[2] * s + k[2] * d]; };
+const stemCol = () => vary(K.stem, 10);
+function tube(a, b, r, t0, t1) {
+  const d = sub(b, a), L = Math.hypot(d[0], d[1], d[2]), dn = norm(d);
+  const p1 = norm(Math.abs(dn[1]) < 0.9 ? cross(dn, [0, 1, 0]) : cross(dn, [1, 0, 0])), p2 = cross(dn, p1);
+  const nl = Math.max(2, Math.ceil(L / STEP)), na = Math.max(6, Math.ceil(2 * Math.PI * r / STEP));
+  for (let i = 0; i <= nl; i++) for (let j = 0; j < na; j++) {
+    const u = i / nl, g = j / na * Math.PI * 2, n = add([p1[0] * Math.cos(g), p1[1] * Math.cos(g), p1[2] * Math.cos(g)], p2, Math.sin(g));
+    pt(add(add(a, d, u), n, r), n, stemCol(), t0 + (t1 - t0) * u, 0);
+  }
+}
+function leaf(B, ld, pn, L, W, t0) {                // hoja angosta y alargada, punta redondeada
+  const sv = norm(cross(pn, ld));
+  const wid = u => W * Math.min(1, Math.pow(u / 0.3, 0.6)) * (u > 0.72 ? Math.sqrt(Math.max(0, 1 - ((u - 0.72) / 0.28) ** 2)) : 1);
+  surf((u, v) => {
+    const a = u * L, w = wid(u), cup = 0.25 * w * v * v, dr = 0.12 * a * a / L;
+    return [B[0] + ld[0] * a + sv[0] * v * w + pn[0] * cup, B[1] + ld[1] * a + sv[1] * v * w + pn[1] * cup - dr, B[2] + ld[2] * a + sv[2] * v * w + pn[2] * cup];
+  }, L, 2 * W, (u, v) => Math.abs(v) < 0.08 ? vary(K.rib, 8) : vary(lerp3(K.leafA, K.leafB, u), 10), u => t0 + u * 1.2 + Math.random() * 0.1, 0);
+}
+function berries(N, b, n, pn, cnt, t0) {
+  for (let i = 0; i < cnt; i++) {
+    const th = i * 2.1 + 0.4, c = add(add(add(N, pn, 0.032 * Math.cos(th)), n, 0.032 * Math.sin(th)), b, 0.012);
+    ball(c, 0.03, nn => nn[1] < -0.93 ? K.dot : vary(K.berry, 6), t0 + i * 0.15, 1);
+  }
+}
+function pairAt(N, b, n, L, t0) {                   // par de hojas que se abren hacia ±n, con 3 bayas en el nudo
+  const A = norm(cross(b, n));
+  for (const s of [1, -1]) leaf(N, norm(rot(b, A, s * 0.5)), A, L * rnd(0.92, 1.08), 0.042, t0);
+  berries(N, b, n, A, 3, t0 + 1.0);
+}
+const K0 = [KN[0], KN[1] - 0.03, KN[2]];
+let tg = 2.3;
+for (let k = 0; k < 3; k++) {
+  const phi = k * Math.PI * 2 / 3 + 0.5, al = 0.45;
+  const d = [Math.sin(al) * Math.cos(phi), -Math.cos(al), Math.sin(al) * Math.sin(phi)];
+  const n = norm(cross(d, [-Math.sin(phi), 0, Math.cos(phi)])), N1 = add(K0, d, 0.24);
+  tube(K0, N1, 0.013, tg, tg + 0.7); ball(N1, 0.018, stemCol, tg + 0.7, 0);
+  for (const s of [1, -1]) {
+    const b = norm(rot(d, n, s * 0.38)), N2 = add(N1, b, 0.2);
+    tube(N1, N2, 0.011, tg + 0.7, tg + 1.3); ball(N2, 0.015, stemCol, tg + 1.3, 0);
+    pairAt(N2, b, n, 0.36, tg + 1.3);
+  }
+  berries(N1, d, n, norm(cross(d, n)), 2, tg + 2.4);
+  tg += 0.35;
+}
+{                                                   // tallo central hacia abajo
+  const dn = norm([0.05, -1, 0.04]), N1 = add(K0, dn, 0.18);
+  tube(K0, N1, 0.013, tg, tg + 0.6); ball(N1, 0.017, stemCol, tg + 0.6, 0);
+  pairAt(N1, dn, norm(cross(dn, [0, 0, 1])), 0.32, tg + 0.6);
+}
+
+const NPT = T.length, PA = new Float32Array(P), NA = new Float32Array(N), CA = new Uint8ClampedArray(C), TA = new Float32Array(T), FA = new Uint8Array(F);
+
+/* ---------- render ASCII ---------- */
+let W, H, cols, rows, cw, ch, NC, depth, lum, cr, cg, cb, has, bgs, FOC, CY;
+const CAM = [0, 1.05, 5], TGT = [0, 0.72, 0];
+const fw = norm(sub(TGT, CAM)), rt = norm([-fw[2], 0, fw[0]]), up = cross(rt, fw);
+const LI = norm([-0.6 * rt[0] + 0.7 * up[0] - 0.5 * fw[0], -0.6 * rt[1] + 0.7 * up[1] - 0.5 * fw[1], -0.6 * rt[2] + 0.7 * up[2] - 0.5 * fw[2]]);
+const STY = new Array(32768);
+const style = (r, g, b) => { const k = ((r >> 3) << 10) | ((g >> 3) << 5) | (b >> 3); return STY[k] || (STY[k] = `rgb(${(r >> 3) << 3},${(g >> 3) << 3},${(b >> 3) << 3})`); };
+function resize() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  W = innerWidth; H = innerHeight;
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  cols = Math.max(100, Math.min(300, Math.round(W / (W < 640 ? 3.2 : 4.2))));
+  cw = W / cols; ch = cw / 0.6; rows = Math.ceil(H / ch); NC = cols * rows;
+  depth = new Float32Array(NC); lum = new Float32Array(NC); has = new Uint8Array(NC);
+  cr = new Uint8ClampedArray(NC); cg = new Uint8ClampedArray(NC); cb = new Uint8ClampedArray(NC);
+  bgs = new Uint8Array(NC); for (let i = 0; i < NC * 0.004; i++) bgs[Math.random() * NC | 0] = 1;
+  FOC = Math.min(0.95 * W / 1.3, 0.62 * H) * 5;
+  CY = H * 0.36;
+  ctx.font = `600 ${(ch * 0.92).toFixed(2)}px ui-monospace, Menlo, Consolas, monospace`;
+  ctx.textBaseline = 'top';
+}
+addEventListener('resize', resize);
+resize();
+
+/* ---------- péndulo: se mece solo y se sacude al tocarlo ---------- */
+let ang = 0, av = 0, ang2 = 0, av2 = 0, jig = -9, cool = false, besos = 0;
+const CANAL = 'https://ntfy.sh/nita-1111-7041b4ef1a14?title=' + encodeURIComponent('Muérdago') + '&tags=kiss,herb';
+cv.addEventListener('pointerdown', async () => {
+  if (cool) return;
+  cool = true; besos++;
+  av += (Math.random() < 0.5 ? -1 : 1) * 0.45; av2 += 0.15; jig = tNow;
+  try {
+    const r = await fetch(CANAL, { method: 'POST', body: 'Nita quiere un beso bajo el muérdago 💋' });
+    if (!r.ok) throw new Error(r.status);
+    hint.textContent = besos === 1 ? 'pronto te llegará el beso' : `pronto te llegarán ${besos} besos`;
+  } catch {
+    hint.textContent = 'no salió, tócalo otra vez 💋';
+  }
+  setTimeout(() => { cool = false; }, 1200);   // puede mandar varios; pausa corta para no saturar ntfy
+});
+
+const SKIP = +new URLSearchParams(location.search).get('t') || 0;   // ?t=8 para saltar a ese segundo (pruebas)
+let start = null, last = 0, tNow = 0;
+function loop(now) {
+  requestAnimationFrame(loop);
+  if (start === null) start = last = now;
+  const t = tNow = SKIP + (now - start) / 1000, dt = Math.min(0.05, (now - last) / 1000); last = now;
+  av += (-4.4 * ang - 0.55 * av) * dt; ang += av * dt;
+  av2 += (-4.4 * ang2 - 0.8 * av2) * dt; ang2 += av2 * dt;
+  const jt = t - jig, wob = jt < 1.2 ? 0.07 * Math.exp(-jt * 3.5) * Math.sin(jt * 30) : 0;
+  const roll = ang + 0.035 * Math.sin(t * 0.9) + wob, pitch = ang2 + 0.02 * Math.sin(t * 0.7 + 1), yaw = 0.7 * Math.sin(t * 0.33) + wob * 2;
+  const cz = Math.cos(roll), sz = Math.sin(roll), cx = Math.cos(pitch), sx = Math.sin(pitch), cy = Math.cos(yaw), sy = Math.sin(yaw);
+  // R = Rz(roll)·Rx(pitch)·Ry(yaw)
+  const a00 = cz * cy - sz * sx * sy, a01 = -sz * cx, a02 = cz * sy + sz * sx * cy;
+  const a10 = sz * cy + cz * sx * sy, a11 = cz * cx, a12 = sz * sy - cz * sx * cy;
+  const a20 = -cx * sy, a21 = sx, a22 = cx * cy;
+
+  depth.fill(1e9); has.fill(0);
+  for (let i = 0; i < NPT; i++) {
+    const age = t - TA[i]; if (age < 0) continue;
+    const i3 = i * 3, px = PA[i3] - PIV[0], py = PA[i3 + 1] - PIV[1], pz = PA[i3 + 2] - PIV[2];
+    const x = PIV[0] + a00 * px + a01 * py + a02 * pz, y = PIV[1] + a10 * px + a11 * py + a12 * pz, z = PIV[2] + a20 * px + a21 * py + a22 * pz;
+    const dx = x - CAM[0], dy = y - CAM[1], dz = z - CAM[2], zc = dx * fw[0] + dy * fw[1] + dz * fw[2];
+    if (zc < 0.3) continue;
+    const sxp = W / 2 + (dx * rt[0] + dz * rt[2]) / zc * FOC, syp = CY - (dx * up[0] + dy * up[1] + dz * up[2]) / zc * FOC;
+    if (sxp < 0 || syp < 0 || sxp >= W || syp >= H) continue;
+    const k = (syp / ch | 0) * cols + (sxp / cw | 0);
+    if (zc >= depth[k]) continue;
+    depth[k] = zc; has[k] = 1;
+    const nx0 = NA[i3], ny0 = NA[i3 + 1], nz0 = NA[i3 + 2];
+    let nx = a00 * nx0 + a01 * ny0 + a02 * nz0, ny = a10 * nx0 + a11 * ny0 + a12 * nz0, nz = a20 * nx0 + a21 * ny0 + a22 * nz0;
+    const back = nx * dx + ny * dy + nz * dz > 0;           // dos caras: voltea la normal hacia la cámara
+    if (back) { nx = -nx; ny = -ny; nz = -nz; }
+    const f = FA[i], dif = Math.max(0, nx * LI[0] + ny * LI[1] + nz * LI[2]);
+    let L = 0.28 + 0.72 * dif;
+    if (f) {
+      const vl = Math.hypot(dx, dy, dz), hx = LI[0] - dx / vl, hy = LI[1] - dy / vl, hz = LI[2] - dz / vl, hl = Math.hypot(hx, hy, hz);
+      const sp = Math.pow(Math.max(0, (nx * hx + ny * hy + nz * hz) / hl), f === 1 ? 30 : 18);
+      L = Math.min(1, (f === 1 ? 0.35 + 0.55 * dif : L) + sp * (f === 1 ? 0.8 : 0.4));
+    }
+    let r = CA[i3], g = CA[i3 + 1], b = CA[i3 + 2];
+    if (back && f === 0) { r = r * 0.7 + 50; g = g * 0.7 + 62; b = b * 0.7 + 30; }   // envés más pálido
+    if (age < 0.3) { const q = 1 - age / 0.3; r += (255 - r) * q; g += (248 - g) * q; b += (215 - b) * q; if (L < q) L = q; }
+    lum[k] = L; cr[k] = r; cg[k] = g; cb[k] = b;
+  }
+
+  ctx.fillStyle = '#030608'; ctx.fillRect(0, 0, W, H);
+  let lastS = '';
+  for (let k = 0; k < NC; k++) {
+    if (!has[k]) {
+      if (bgs[k]) { if (lastS !== '#24323c') ctx.fillStyle = lastS = '#24323c'; ctx.fillText('.', (k % cols) * cw, (k / cols | 0) * ch); }
+      continue;
+    }
+    const L = lum[k], s = 0.25 + 0.85 * L;
+    const st = style(Math.min(255, cr[k] * s) | 0, Math.min(255, cg[k] * s) | 0, Math.min(255, cb[k] * s) | 0);
+    if (st !== lastS) ctx.fillStyle = lastS = st;
+    ctx.fillText(RAMP[Math.min(RAMP.length - 1, 1 + (L * (RAMP.length - 1) | 0))], (k % cols) * cw, (k / cols | 0) * ch);
+  }
+}
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
