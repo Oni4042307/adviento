@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>La chimenea 🔥</title>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;overflow:hidden;background:#0e2419;color:#fff;user-select:none;-webkit-user-select:none;touch-action:none;font-family:'Baloo 2',system-ui,sans-serif}
+  #cv{position:fixed;inset:0;width:100%;height:100%;display:block}
+  #card{position:fixed;left:50%;top:calc(16px + env(safe-area-inset-top));transform:translateX(-50%) rotate(-1.5deg);width:min(330px,86vw);padding:20px 18px 14px;border-radius:3px;
+    background:#fbf3e2;box-shadow:0 12px 30px #000b;color:#4a2a14;transition:transform .45s cubic-bezier(.5,-0.4,.6,1),opacity .45s}
+  #card::before{content:'';position:absolute;top:-12px;left:50%;width:110px;height:26px;margin-left:-55px;transform:rotate(2deg);opacity:.9;
+    background:repeating-linear-gradient(45deg,#c8102e 0 10px,#fff 10px 20px,#1f7a3d 20px 30px,#fff 30px 40px)}
+  body:not([data-s=write]) #card{transform:translateX(-50%) translateY(30vh) scale(.25) rotate(14deg);opacity:0;pointer-events:none}
+  #card label{display:block;font-family:'Caveat',cursive;font-weight:700;font-size:1.55rem;line-height:1.05;margin-bottom:6px}
+  textarea{width:100%;height:120px;border:0;resize:none;outline:none;background:repeating-linear-gradient(#fbf3e2 0 29px,#e3d2b5 29px 30px);
+    font:500 1.45rem/30px 'Caveat',cursive;color:#2b1a10;user-select:text;-webkit-user-select:text;touch-action:auto}
+  #fold{display:block;margin:8px 0 0 auto;font:800 1.05rem 'Baloo 2',sans-serif;border:0;border-radius:99px;padding:8px 24px;background:#c8102e;color:#fff;box-shadow:0 4px 0 #7a0a1c;opacity:.35;transition:opacity .2s}
+  #fold.ok{opacity:1}
+  #open{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:radial-gradient(#0008,#000d)}
+  body[data-s=open] #open{display:flex}
+  #paper{position:relative;width:min(340px,86vw,57vh);aspect-ratio:3/4;filter:drop-shadow(0 14px 26px #000c);animation:unf .9s cubic-bezier(.2,1.25,.4,1)}
+  #pc{position:absolute;inset:0;width:100%;height:100%}
+  @keyframes unf{from{transform:translateY(25vh) scale(.25) rotate(-30deg);opacity:0}}
+  #msg{position:absolute;inset:15% 13% 13% 14%;display:flex;align-items:center;font-family:'Caveat',cursive;font-weight:700;
+    font-size:min(1.45rem,5.6vw,3.3vh);line-height:1.18;color:#2a160a;transform:rotate(-1deg)}
+  #msg span{opacity:0;animation:w .7s forwards}
+  @keyframes w{from{opacity:0;filter:blur(4px)}to{opacity:1;filter:none}}
+  #intro{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;padding-bottom:30vh;background:linear-gradient(#0b1f15ee,#0b1f1599 60%,#0000);text-align:center}
+  body[data-s=intro] #intro{display:flex}
+  #intro .t1,#intro .t2{font-family:'Caveat',cursive;font-weight:700;line-height:.95;color:#fbf3e2;text-shadow:0 3px 0 #7a0a1c,0 0 24px #ff8a3c88}
+  #intro .t1{font-size:clamp(3rem,16vw,4.6rem);transform:rotate(-4deg)}
+  #intro .t2{font-size:clamp(2.2rem,11vw,3.3rem);color:#ffd27a;transform:rotate(-2deg);margin-bottom:26px}
+  #go{font:800 1.15rem 'Baloo 2',sans-serif;border:0;border-radius:99px;padding:10px 34px;background:#c8102e;color:#fff;box-shadow:0 4px 0 #7a0a1c;animation:pl 1.6s ease-in-out infinite}
+  @keyframes pl{50%{transform:scale(1.07)}}
+  #close{position:absolute;top:calc(14px + env(safe-area-inset-top));right:18px;font-size:1.7rem;opacity:.75;padding:6px}
+</style>
+</head>
+<body data-s="intro">
+<canvas id="cv"></canvas>
+
+<div id="intro"><div class="t1">Quema</div><div class="t2">de secretos</div><button id="go">Empezar</button></div>
+
+<div id="card">
+  <label for="t">Escribe un secreto que nunca me contaste…</label>
+  <textarea id="t" maxlength="600"></textarea>
+  <button id="fold">Doblar</button>
+</div>
+
+<div id="open"><div id="close">✕</div><div id="paper"><canvas id="pc"></canvas><div id="msg"></div></div></div>
+
+<script>
+const QS = new URLSearchParams(location.search);
+const TOPIC = QS.get('topic') || 'nita-1111-7041b4ef1a14';   // ?topic=... solo para pruebas
+const SECRETO = 'Contigo aprendí que la memoria me funciona mejor con olores, por eso el panty, por eso mi nueva manilla, por eso te huelo el cabello, por eso te pego tanto a mi, por eso me gusta bajar y probarte, tu olor, me encanta, de verdad es algo que se volvió necesario, muy necesario.';
+const KEY = 'chimenea19';
+const $ = id => document.getElementById(id);
+const cv = $('cv'), g = cv.getContext('2d');
+if (QS.has('reset')) localStorage.removeItem(KEY);   // ?reset=1 vuelve a empezar
+let st = JSON.parse(localStorage.getItem(KEY) || '{}');
+const save = () => localStorage.setItem(KEY, JSON.stringify(st));
+
+// ---------- envío a ntfy (si falla, queda pendiente y se reintenta) ----------
+async function send() {
+  if (!st.pending) return;
+  try {
+    const r = await fetch(`https://ntfy.sh/${TOPIC}?` + new URLSearchParams({ title: 'Secreto de Nita 🔥', tags: 'fire' }),
+      { method: 'POST', body: st.pending });
+    if (r.ok) { st.pending = null; save(); }
+  } catch (e) {}
+}
+send();
+addEventListener('online', send);
+
+// ---------- utilidades ----------
+function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function noiseField(w, h, cells, R0 = Math.random) {
+  const gw = cells + 2, gh = Math.ceil(cells * h / w) + 2, R = Array.from({ length: gw * gh }, R0);
+  const sm = t => t * t * (3 - 2 * t), f = new Float32Array(w * h);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const gx = x / w * cells, gy = y / w * cells, ix = gx | 0, iy = gy | 0, fx = sm(gx - ix), fy = sm(gy - iy);
+    const a = R[iy * gw + ix], b = R[iy * gw + ix + 1], c = R[(iy + 1) * gw + ix], d = R[(iy + 1) * gw + ix + 1];
+    f[y * w + x] = (a + (b - a) * fx) * (1 - fy) + (c + (d - c) * fx) * fy;
+  }
+  return f;
+}
+const lerp = (a, b, k) => a + (b - a) * k;
+function mix(c1, c2, k) { return [lerp(c1[0], c2[0], k), lerp(c1[1], c2[1], k), lerp(c1[2], c2[2], k)]; }
+const CHAR = [26, 14, 8], BROWN = [92, 52, 24], SCORCH = [196, 150, 96], PAPER = [246, 236, 212], EMBER = [255, 140, 30];
+
+// pinta papel quemado: campo f, umbral p. hot = borde de brasa encendida
+function burnPaper(w, h, f, p, hot, grain, s = 1) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const x2 = c.getContext('2d'), im = x2.createImageData(w, h), d = im.data;
+  for (let i = 0; i < w * h; i++) {
+    const t = f[i] - p, k = i * 4;
+    let col, a = 255;
+    if (t < 0) { a = 0; col = CHAR; }
+    else if (hot && t < .02) col = mix(EMBER, [255, 220, 120], t / .02);
+    else if (t < .035 * s) col = CHAR;
+    else if (t < .08 * s) col = mix(CHAR, BROWN, (t - .035 * s) / (.045 * s));
+    else if (t < .16 * s) col = mix(BROWN, SCORCH, (t - .08 * s) / (.08 * s));
+    else if (t < .3 * s) col = mix(SCORCH, PAPER, (t - .16 * s) / (.14 * s));
+    else col = PAPER;
+    const gr = grain ? (grain[i] - .5) * 14 : 0;
+    d[k] = col[0] + gr; d[k + 1] = col[1] + gr; d[k + 2] = col[2] + gr; d[k + 3] = a;
+  }
+  x2.putImageData(im, 0, 0); return c;
+}
+
+// nota de ella (se quema de abajo hacia arriba)
+const NW = 96, NH = 72;
+const noteField = (() => {
+  const n = noiseField(NW, NH, 5), n2 = noiseField(NW, NH, 16), f = new Float32Array(NW * NH);
+  for (let y = 0; y < NH; y++) for (let x = 0; x < NW; x++) { const i = y * NW + x; f[i] = .45 * n[i] + .15 * n2[i] + .5 * (1 - y / NH) - .08; }
+  return f;
+})();
+
+// papel de él: bordes quemados
+function charredPaper(w, h) {
+  const n = noiseField(w, h, 5), n2 = noiseField(w, h, 22), n3 = noiseField(w, h, 40), g1 = noiseField(w, h, 200), f = new Float32Array(w * h), gr = new Float32Array(w * h);
+  for (let i = 0; i < w * h; i++) gr[i] = .65 * g1[i] + .35 * Math.random();
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const i = y * w + x, e = Math.min(x, y, w - 1 - x, h - 1 - y) / (w * .5);
+    f[i] = e * 1.25 + .3 * n[i] + .1 * n2[i] + .05 * n3[i];
+  }
+  // esquina inferior derecha más comida por el fuego
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const dx = (w - x) / w, dy = (h - y) / h; f[y * w + x] -= Math.max(0, .22 - Math.hypot(dx, dy) * .7); }
+  return burnPaper(w, h, f, .26, false, gr, .4);
+}
+const charred = charredPaper(720, 960);
+{ const pc = $('pc'); pc.width = 720; pc.height = 960; pc.getContext('2d').drawImage(charred, 0, 0); }
+
+// ---------- escena ----------
+let W, H, dpr, F, bg, garland = [], lights = [];
+function resize() {
+  dpr = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight;
+  cv.width = W * dpr; cv.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const w = Math.min(W * .86, H * .48);
+  F = { cx: W / 2, bot: H * .8, w, h: w * .86 };
+  F.top = F.bot - F.h; F.sh = F.h * .085;
+  F.ow = w * .56; F.oh = F.h * .62; F.ox = F.cx - F.ow / 2; F.oy = F.bot - F.oh; F.fy = F.bot - F.oh * .16;
+  buildBG();
+}
+
+function buildBG() {
+  bg = document.createElement('canvas'); bg.width = W * dpr; bg.height = H * dpr;
+  const b = bg.getContext('2d'); b.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const R = rng(7), { cx, bot, w, h, top, sh, ow, oh, ox, oy } = F;
+
+  // pared verde con papel tapiz de rombos dorados
+  const wg = b.createLinearGradient(0, 0, 0, bot); wg.addColorStop(0, '#0f2a1d'); wg.addColorStop(1, '#1b4430');
+  b.fillStyle = wg; b.fillRect(0, 0, W, bot);
+  b.fillStyle = '#e8c86a14';
+  for (let y = 10; y < bot; y += 34) for (let x = (y / 34 % 2) * 17; x < W; x += 34) {
+    b.beginPath(); b.moveTo(x, y - 5); b.lineTo(x + 4, y); b.lineTo(x, y + 5); b.lineTo(x - 4, y); b.fill();
+  }
+  // zócalo de madera
+  b.fillStyle = '#2b1710'; b.fillRect(0, bot - h * .18, W, h * .18);
+  b.fillStyle = '#3a2016'; b.fillRect(0, bot - h * .18, W, 5);
+
+  // piso de madera
+  const fg = b.createLinearGradient(0, bot, 0, H); fg.addColorStop(0, '#4a2a17'); fg.addColorStop(1, '#2a160c');
+  b.fillStyle = fg; b.fillRect(0, bot, W, H - bot);
+  b.strokeStyle = '#00000040'; b.lineWidth = 1.5;
+  for (let i = 1; i < 6; i++) { const y = bot + (H - bot) * (i / 6) ** 1.3; b.beginPath(); b.moveTo(0, y); b.lineTo(W, y); b.stroke(); }
+
+  // alfombra
+  const ry = (H - bot) * .3, rcy = bot + (H - bot) * .55;
+  b.fillStyle = '#7a0f1f'; b.beginPath(); b.ellipse(cx, rcy, w * .62, ry, 0, 0, 7); b.fill();
+  b.strokeStyle = '#e8c86a'; b.lineWidth = 3; b.beginPath(); b.ellipse(cx, rcy, w * .55, ry * .78, 0, 0, 7); b.stroke();
+  b.strokeStyle = '#e8c86a88'; b.lineWidth = 1.5; b.beginPath(); b.ellipse(cx, rcy, w * .47, ry * .6, 0, 0, 7); b.stroke();
+
+  // cuerpo de ladrillo
+  b.fillStyle = '#3d140c'; b.fillRect(cx - w / 2, top, w, h);
+  const bw = w / 8, bh = h / 12;
+  for (let r = 0; r < 12; r++) for (let c = -1; c < 9; c++) {
+    const x = cx - w / 2 + c * bw + (r % 2 ? bw / 2 : 0), y = top + r * bh;
+    const xa = Math.max(x + 1.5, cx - w / 2), xb = Math.min(x + bw - 1.5, cx + w / 2);
+    if (xb <= xa) continue;
+    const k = R(); b.fillStyle = `rgb(${120 + k * 40 | 0},${40 + k * 18 | 0},${28 + k * 10 | 0})`;
+    b.fillRect(xa, y + 1.5, xb - xa, bh - 3);
+  }
+  // sombra lateral
+  const sg = b.createLinearGradient(cx - w / 2, 0, cx + w / 2, 0);
+  sg.addColorStop(0, '#0005'); sg.addColorStop(.2, '#0000'); sg.addColorStop(.8, '#0000'); sg.addColorStop(1, '#0005');
+  b.fillStyle = sg; b.fillRect(cx - w / 2, top, w, h);
+
+  // boca de la chimenea
+  archPath(b); b.fillStyle = '#e8dcc8'; b.save(); b.lineWidth = w * .035; b.strokeStyle = '#d9ccb4'; b.stroke(); b.restore();
+  archPath(b); const ig = b.createLinearGradient(0, oy, 0, bot); ig.addColorStop(0, '#060302'); ig.addColorStop(1, '#1c0a04'); b.fillStyle = ig; b.fill();
+  b.save(); archPath(b); b.clip(); b.strokeStyle = '#ffffff08'; b.lineWidth = 1;
+  for (let y = oy; y < bot; y += bh * .8) { b.beginPath(); b.moveTo(ox, y); b.lineTo(ox + ow, y); b.stroke(); }
+  b.restore();
+
+  // repisa
+  b.fillStyle = '#efe4d0'; b.fillRect(cx - w * .58, top - sh, w * 1.16, sh);
+  b.fillStyle = '#c9b89a'; b.fillRect(cx - w * .58, top - sh * .25, w * 1.16, sh * .25);
+  b.fillStyle = '#d9ccb4'; b.fillRect(cx - w * .53, top, w * 1.06, sh * .35);
+
+  // base de piedra
+  b.fillStyle = '#cfc2aa'; b.fillRect(cx - w * .6, bot, w * 1.2, h * .05);
+  b.fillStyle = '#a8997e'; b.fillRect(cx - w * .6, bot + h * .05, w * 1.2, 3);
+
+  // corona
+  wreath(b, cx, top - sh - Math.min(w * .3, (top - sh) * .45), Math.min(w * .17, (top - sh) * .3), R);
+
+  // guirnalda sobre la repisa
+  garland = []; lights = [];
+  const x0 = cx - w * .6, x1 = cx + w * .6, y0 = top - sh * .55, sag = h * .1, N = 70;
+  for (let i = 0; i <= N; i++) {
+    const k = i / N, x = lerp(x0, x1, k), y = y0 + sag * Math.abs(Math.sin(k * Math.PI * 3));
+    garland.push([x, y]);
+  }
+  for (const [x, y] of garland) for (let j = 0; j < 3; j++) {
+    const s = h * (.03 + R() * .02);
+    b.fillStyle = ['#0d3b22', '#145c33', '#1d7040'][j];
+    b.beginPath(); b.arc(x + (R() - .5) * s, y + (R() - .5) * s, s, 0, 7); b.fill();
+  }
+  for (let i = 0; i < garland.length; i += 5) {
+    const [x, y] = garland[i];
+    b.fillStyle = '#d4142e'; b.beginPath(); b.arc(x + (R() - .5) * 8, y - 4 + R() * 8, h * .012, 0, 7); b.fill();
+  }
+  for (let i = 2; i < garland.length; i += 4) { const [x, y] = garland[i]; lights.push({ x, y: y + h * .028, c: i / 4 % 4 | 0, ph: R() * 7 }); }
+
+  // medias
+  const sw = w * .13;
+  stocking(b, cx - ow / 2 - (w - ow) / 4, top + sh * .2, sw, -1, 'N');
+  stocking(b, cx + ow / 2 + (w - ow) / 4, top + sh * .2, sw, 1, '♥');
+
+  // regalos
+  const gx = Math.min(w * .5, W / 2 - w * .2);
+  gift(b, cx - gx - w * .02, bot + h * .07, w * .15, w * .13, '#1f7a3d', '#e8c86a');
+  gift(b, cx - gx + w * .1, bot + h * .07, w * .1, w * .08, '#c8102e', '#fff');
+  gift(b, cx + gx - w * .07, bot + h * .07, w * .12, w * .16, '#e8c86a', '#c8102e');
+}
+
+function archPath(b) {
+  const { cx, bot, ow, ox, oy } = F;
+  b.beginPath(); b.moveTo(ox, bot); b.lineTo(ox, oy + ow * .28); b.quadraticCurveTo(ox, oy, cx, oy); b.quadraticCurveTo(ox + ow, oy, ox + ow, oy + ow * .28); b.lineTo(ox + ow, bot); b.closePath();
+}
+function wreath(b, x, y, r, R) {
+  for (let i = 0; i < 46; i++) {
+    const a = i / 46 * Math.PI * 2, rr = r * (.88 + R() * .2), s = r * (.26 + R() * .1);
+    b.fillStyle = ['#0d3b22', '#145c33', '#1d7040', '#0f4a2a'][i % 4];
+    b.beginPath(); b.arc(x + Math.cos(a) * rr, y + Math.sin(a) * rr, s, 0, 7); b.fill();
+  }
+  for (let i = 0; i < 14; i++) {
+    const a = R() * 7, rr = r * (.75 + R() * .3);
+    b.fillStyle = '#d4142e'; b.beginPath(); b.arc(x + Math.cos(a) * rr, y + Math.sin(a) * rr, r * .07, 0, 7); b.fill();
+  }
+  // moño
+  const by = y + r * .95, s = r * .38;
+  b.fillStyle = '#c8102e';
+  b.beginPath(); b.moveTo(x, by); b.quadraticCurveTo(x - s * 1.4, by - s * 1.1, x - s * 1.3, by + s * .2); b.closePath(); b.fill();
+  b.beginPath(); b.moveTo(x, by); b.quadraticCurveTo(x + s * 1.4, by - s * 1.1, x + s * 1.3, by + s * .2); b.closePath(); b.fill();
+  b.beginPath(); b.moveTo(x - s * .2, by); b.lineTo(x - s * .7, by + s * 1.6); b.lineTo(x - s * .35, by + s * 1.4); b.lineTo(x, by); b.fill();
+  b.beginPath(); b.moveTo(x + s * .2, by); b.lineTo(x + s * .7, by + s * 1.6); b.lineTo(x + s * .35, by + s * 1.4); b.lineTo(x, by); b.fill();
+  b.fillStyle = '#9a0b22'; b.beginPath(); b.arc(x, by, s * .3, 0, 7); b.fill();
+}
+function stocking(b, X, y, s, dir, mark) {
+  const L = s * 1.7; let x = 0;
+  b.save(); b.translate(X, 0); b.scale(dir, 1); dir = 1;
+  b.fillStyle = '#b30f26';
+  b.beginPath();
+  b.moveTo(x - s / 2, y + s * .3);
+  b.lineTo(x - s / 2, y + L);
+  b.quadraticCurveTo(x - s / 2, y + L + s * .55, x + dir * s * .1, y + L + s * .55);
+  b.lineTo(x + dir * s * .75, y + L + s * .55);
+  b.quadraticCurveTo(x + dir * s * 1.05, y + L + s * .5, x + dir * s * 1.0, y + L + s * .1);
+  b.quadraticCurveTo(x + dir * s * .9, y + L - s * .15, x + s / 2 * dir, y + L - s * .2);
+  b.lineTo(x + s / 2 * dir, y + s * .3);
+  b.closePath(); b.fill();
+  b.save(); b.clip(); b.fillStyle = '#ffffff30'; for (let i = 0; i < 4; i++) b.fillRect(x - s, y + s * .7 + i * s * .42, s * 2.2, s * .15); b.restore();
+  b.restore(); x = X;
+  b.fillStyle = '#f6f1e7'; b.beginPath(); b.roundRect ? b.roundRect(x - s * .6, y, s * 1.2, s * .42, s * .12) : b.rect(x - s * .6, y, s * 1.2, s * .42); b.fill();
+  b.fillStyle = '#c8102e'; b.font = `700 ${s * .38}px Caveat, cursive`; b.textAlign = 'center'; b.textBaseline = 'middle';
+  b.fillText(mark, x, y + s * .22);
+}
+function gift(b, x, y, w, h, c, r) {
+  b.fillStyle = '#0004'; b.fillRect(x + 4, y - h + 4, w, h);
+  b.fillStyle = c; b.fillRect(x, y - h, w, h);
+  b.fillStyle = r; b.fillRect(x + w * .42, y - h, w * .16, h); b.fillRect(x, y - h * .62, w, h * .14);
+  b.beginPath(); b.ellipse(x + w * .38, y - h - h * .08, w * .14, h * .08, -.5, 0, 7); b.ellipse(x + w * .62, y - h - h * .08, w * .14, h * .08, .5, 0, 7); b.fill();
+}
+
+// ---------- fuego ----------
+const fn = a => .55 + .22 * Math.sin(a * 1.7) + .14 * Math.sin(a * 3.3 + 1) + .09 * Math.sin(a * 5.9 + 2);
+function tongue(x, y, wi, hi, sw) {
+  g.beginPath(); g.moveTo(x - wi / 2, y);
+  g.bezierCurveTo(x - wi / 2, y - hi * .45, x + sw - wi * .12, y - hi * .7, x + sw, y - hi);
+  g.bezierCurveTo(x + sw + wi * .12, y - hi * .7, x + wi / 2, y - hi * .45, x + wi / 2, y);
+  g.closePath(); g.fill();
+}
+const LAY = [['#d93a0a', 1], ['#ff7a12', .78], ['#ffb733', .55], ['#fff1b8', .3]];
+function drawFire(t, k) {
+  const { cx, fy, ow, oh } = F, fw = ow * .62, fh = oh * .78 * k, n = 7;
+  g.save(); archPath(g); g.clip();
+  // resplandor interior
+  const rg = g.createRadialGradient(cx, fy, 0, cx, fy, ow * .7);
+  rg.addColorStop(0, `rgba(255,130,30,${.45 * k})`); rg.addColorStop(1, 'rgba(255,60,0,0)');
+  g.fillStyle = rg; g.fillRect(F.ox, F.oy, ow, oh);
+  for (const [col, s] of LAY) {
+    g.fillStyle = col;
+    for (let i = 0; i < n; i++) {
+      const off = (i - (n - 1) / 2) / ((n - 1) / 2), a = t / 1000 * 2.2 + i * 2.7;
+      const hi = fh * s * fn(a) * (1 - Math.abs(off) * .55);
+      const wi = fw / n * 2.1 * (.7 + s * .3);
+      tongue(cx + off * fw * .45 * (.6 + s * .4), fy + 4, wi, hi, Math.sin(a * 1.3) * wi * .35);
+    }
+  }
+  g.restore();
+}
+function drawLogs() {
+  const { cx, fy, ow } = F;
+  for (const [dx, dy, r, L] of [[-.02, .04, -.1, .78], [.03, .075, .09, .82]]) {
+    g.save(); g.translate(cx + dx * ow, fy + dy * ow); g.rotate(r);
+    g.fillStyle = '#4a2a17'; g.beginPath(); g.roundRect ? g.roundRect(-ow * L / 2, -ow * .045, ow * L, ow * .09, ow * .045) : g.rect(-ow * L / 2, -ow * .045, ow * L, ow * .09); g.fill();
+    g.fillStyle = '#ff7a1255'; g.fillRect(-ow * L * .35, -ow * .045, ow * L * .7, ow * .02);
+    g.fillStyle = '#c9a27a'; g.beginPath(); g.ellipse(ow * L / 2 - ow * .01, 0, ow * .022, ow * .042, 0, 0, 7); g.fill();
+    g.strokeStyle = '#8a6040'; g.lineWidth = 1; g.beginPath(); g.ellipse(ow * L / 2 - ow * .01, 0, ow * .011, ow * .022, 0, 0, 7); g.stroke();
+    g.restore();
+  }
+}
+const LC = ['#ff4d4d', '#ffd34d', '#4dff88', '#4db8ff'];
+function drawLights(t) {
+  for (const L of lights) {
+    const a = .55 + .45 * Math.sin(t / 420 + L.ph);
+    const r = F.h * .016;
+    const gl = g.createRadialGradient(L.x, L.y, 0, L.x, L.y, r * 4);
+    gl.addColorStop(0, LC[L.c] + 'aa'); gl.addColorStop(1, LC[L.c] + '00');
+    g.globalAlpha = a; g.fillStyle = gl; g.fillRect(L.x - r * 4, L.y - r * 4, r * 8, r * 8);
+    g.globalAlpha = 1; g.fillStyle = LC[L.c]; g.beginPath(); g.ellipse(L.x, L.y, r * .7, r, 0, 0, 7); g.fill();
+  }
+}
+
+// ---------- estados: write → note → burn → reveal → open ----------
+const note = { x: 0, y: 0, hx: 0, hy: 0, drag: false, p: -.5 };
+let tBurn = 0, tReveal = 0, boost = 0, sparks = [], ash = [];
+
+addEventListener('resize', resize); resize();
+
+$('t').addEventListener('input', () => $('fold').classList.toggle('ok', $('t').value.trim().length > 2));
+$('fold').onclick = () => {
+  if ($('t').value.trim().length <= 2) { $('t').focus(); return; }
+  $('t').blur(); audio();
+  note.hx = W / 2; note.hy = Math.min(H * .3, F.top - F.sh - 20); note.x = note.hx; note.y = H * .15;
+  document.body.dataset.s = 'note';
+};
+if (st.done) { document.body.dataset.s = 'reveal'; tReveal = 99; }
+
+let pid = null;
+addEventListener('pointerdown', e => {
+  const s = document.body.dataset.s;
+  if (s === 'note' && Math.hypot(e.clientX - note.x, e.clientY - note.y) < 80) { note.drag = true; pid = e.pointerId; }
+  if (s === 'reveal' && tReveal > 1.3) {
+    const p = paperPos();
+    if (Math.abs(e.clientX - p.x) < p.w && Math.abs(e.clientY - p.y) < p.w) openPaper();
+  }
+});
+addEventListener('pointermove', e => { if (note.drag && e.pointerId === pid) { note.x = e.clientX; note.y = e.clientY; } });
+addEventListener('pointerup', () => {
+  if (!note.drag) return; note.drag = false;
+  if (note.x > F.ox - 20 && note.x < F.ox + F.ow + 20 && note.y > F.oy - 40 && note.y < F.bot + 30) burn();
+});
+$('go').onclick = () => { audio(); document.body.dataset.s = 'write'; };
+$('close').onclick = () => document.body.dataset.s = 'reveal';
+
+function burn() {
+  document.body.dataset.s = 'burn'; tBurn = 0;
+  st.pending = `Nita lanzó al fuego: "${$('t').value.trim()}"`; st.done = true; save(); send();
+  crack(1.6);
+}
+function paperPos() {
+  const w = F.ow * .34, k = Math.min(1, tReveal / 1.3), e = 1 - Math.pow(1 - k, 3);
+  const x0 = F.cx, y0 = F.fy - F.oh * .2, x1 = F.cx, y1 = F.bot + (H - F.bot) * .52;
+  return { x: lerp(x0, x1, e), y: lerp(y0, y1, e) - Math.sin(k * Math.PI) * F.h * .45, w, r: (1 - e) * 5 - .12 };
+}
+function openPaper() {
+  document.body.dataset.s = 'open';
+  $('msg').innerHTML = '<div>' + SECRETO.split(' ').map((w, i) => `<span style="animation-delay:${.5 + i * .09}s">${w}</span>`).join(' ') + '</div>';
+  $('paper').style.animation = 'none'; void $('paper').offsetWidth; $('paper').style.animation = '';
+}
+
+// ---------- sonido: chisporroteo ----------
+let ac, crackGain;
+function audio() {
+  if (ac) return;
+  try {
+    ac = new (window.AudioContext || window.webkitAudioContext)();
+    const len = ac.sampleRate * 2, buf = ac.createBuffer(1, len, ac.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (Math.random() < .0015 ? 1 : .06);
+    const src = ac.createBufferSource(); src.buffer = buf; src.loop = true;
+    const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2200;
+    crackGain = ac.createGain(); crackGain.gain.value = .22;
+    src.connect(lp).connect(crackGain).connect(ac.destination); src.start();
+  } catch (e) {}
+}
+function crack(v) { if (crackGain) { crackGain.gain.setTargetAtTime(v * .22, ac.currentTime, .1); crackGain.gain.setTargetAtTime(.22, ac.currentTime + 3, .8); } }
+addEventListener('pointerdown', audio, { once: true });
+
+// ---------- bucle ----------
+let last = performance.now();
+function frame(t) {
+  const dt = Math.min(.05, (t - last) / 1000); last = t;
+  const s = document.body.dataset.s;
+  g.drawImage(bg, 0, 0, W, H);
+
+  boost = Math.max(0, boost - dt * .35);
+  const fk = 1 + boost * .35;
+  drawFire(t, fk);
+
+  // nota de ella dentro del fuego (detrás de los troncos)
+  if (s === 'burn') {
+    if (!SHOT) tBurn += dt;
+    const tx = F.cx, ty = F.fy - F.ow * .05;
+    note.x += (tx - note.x) * Math.min(1, dt * 7); note.y += (ty - note.y) * Math.min(1, dt * 7);
+    if (tBurn > .35) { note.p = Math.min(1.1, (tBurn - .35) / 2.8); boost = Math.max(boost, 1.3); }
+    if (note.p < 1.05 && Math.random() < dt * 30) addSpark(note.x + (Math.random() - .5) * 50, note.y - 10);
+    if (note.p < 1.05 && Math.random() < dt * 14) ash.push({ x: note.x + (Math.random() - .5) * 40, y: note.y, vx: (Math.random() - .5) * 20, vy: -30 - Math.random() * 40, t: 1, r: Math.random() * 2 + 1.5 });
+    if (note.p < 1.1) drawNote(t, false);
+    if (note.p >= 1.1 && tBurn > 4.3) { document.body.dataset.s = 'reveal'; tReveal = 0; boost = 2.2; for (let i = 0; i < 45; i++) addSpark(F.cx, F.fy - 20, 1.7); }
+  }
+  drawLogs();
+
+  // chispas y ceniza
+  g.save(); g.globalCompositeOperation = 'lighter'; g.fillStyle = '#ffc95a';
+  if (Math.random() < dt * (2 + boost * 10)) addSpark(F.cx + (Math.random() - .5) * F.ow * .35, F.fy - F.oh * .25);
+  for (let i = sparks.length - 1; i >= 0; i--) {
+    const p = sparks[i]; p.t -= dt * .75; if (p.t <= 0) { sparks.splice(i, 1); continue; }
+    p.x += p.vx * dt + Math.sin(t / 180 + i) * .6; p.y += p.vy * dt; p.vy += 25 * dt;
+    g.globalAlpha = p.t; g.fillRect(p.x, p.y, 2.4, 2.4);
+  }
+  g.restore();
+  for (let i = ash.length - 1; i >= 0; i--) {
+    const p = ash[i]; p.t -= dt * .45; if (p.t <= 0) { ash.splice(i, 1); continue; }
+    p.x += p.vx * dt + Math.sin(t / 300 + i) * .4; p.y += p.vy * dt;
+    g.globalAlpha = p.t * .8; g.fillStyle = '#3a3330'; g.fillRect(p.x, p.y, p.r, p.r * .7);
+  }
+  g.globalAlpha = 1;
+
+  // luz cálida del fuego sobre el cuarto
+  const lg = g.createRadialGradient(F.cx, F.fy, 0, F.cx, F.fy, F.w * (1.15 + boost * .15));
+  lg.addColorStop(0, `rgba(255,140,40,${.16 + boost * .06 + Math.random() * .025})`); lg.addColorStop(1, 'rgba(255,100,0,0)');
+  g.save(); g.globalCompositeOperation = 'lighter'; g.fillStyle = lg; g.fillRect(0, 0, W, H); g.restore();
+
+  drawLights(t);
+
+  if (s === 'note') {
+    if (!note.drag) { note.x += (note.hx - note.x) * Math.min(1, dt * 6); note.y += (note.hy - note.y) * Math.min(1, dt * 6); }
+    drawNote(t, true);
+    if (!note.drag) hint(t);
+  }
+
+  if (s === 'reveal' || s === 'open') {
+    if (!SHOT) tReveal += dt;
+    const p = paperPos(), landed = tReveal > 1.3;
+    if (landed) {
+      const pulse = .5 + .5 * Math.sin(t / 380);
+      g.fillStyle = '#0006'; g.beginPath(); g.ellipse(p.x + 4, p.y + p.w * .62, p.w * .55, p.w * .1, 0, 0, 7); g.fill();
+      const hg = g.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.w * 1.1);
+      hg.addColorStop(0, `rgba(255,190,90,${.25 + pulse * .25})`); hg.addColorStop(1, 'rgba(255,150,50,0)');
+      g.fillStyle = hg; g.fillRect(p.x - p.w * 1.2, p.y - p.w * 1.2, p.w * 2.4, p.w * 2.4);
+    }
+    g.save(); g.translate(p.x, p.y); g.rotate(p.r);
+    g.drawImage(charred, -p.w / 2, -p.w * .67, p.w, p.w * 1.33);
+    g.restore();
+    if (landed && s === 'reveal') tap(p.x, p.y, t);
+  }
+  requestAnimationFrame(frame);
+}
+function addSpark(x, y, k = 1) { sparks.push({ x, y, vx: (Math.random() - .5) * 90 * k, vy: -(60 + Math.random() * 170) * k, t: 1 }); }
+
+function drawNote(t, idle) {
+  const img = burnPaper(NW, NH, noteField, note.p, true);
+  const sc = Math.min(1.3, F.ow / 170), bob = idle && !note.drag ? Math.sin(t / 320) * 4 : 0;
+  g.save(); g.translate(note.x, note.y + bob); g.rotate(idle ? .06 + Math.sin(t / 600) * .04 : -.08); g.scale(sc, sc);
+  if (idle) { g.shadowColor = '#000a'; g.shadowBlur = 14; g.shadowOffsetY = 8; }
+  g.drawImage(img, -NW / 2, -NH / 2);
+  g.shadowColor = 'transparent';
+  if (note.p < .2) {
+    g.strokeStyle = '#0000001f'; g.lineWidth = 1; g.beginPath(); g.moveTo(-NW / 2, 2); g.lineTo(NW / 2, 2); g.stroke();
+    g.fillStyle = '#c8102e'; g.font = '700 20px Caveat, cursive'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('♥', NW * .3, -NH * .22);
+  }
+  g.restore();
+}
+function hint(t) {
+  const k = (t / 1500) % 1, e = k < .7 ? 1 - Math.pow(1 - k / .7, 2) : 1;
+  const x = lerp(note.hx, F.cx, e), y = lerp(note.hy + 34, F.fy - 30, e);
+  g.save(); g.globalAlpha = (k < .7 ? 1 : 1 - (k - .7) / .3) * .85;
+  g.fillStyle = '#fff'; g.beginPath(); g.arc(x, y, 11, 0, 7); g.fill();
+  g.strokeStyle = '#ffffff88'; g.lineWidth = 2; g.beginPath(); g.arc(x, y, 19, 0, 7); g.stroke();
+  g.restore();
+}
+function tap(x, y, t) {
+  const k = (t / 1100) % 1;
+  g.save(); g.strokeStyle = `rgba(255,255,255,${(1 - k) * .9})`; g.lineWidth = 3;
+  g.beginPath(); g.arc(x, y, 12 + k * 30, 0, 7); g.stroke(); g.restore();
+}
+
+// ?shot=note|burn|reveal|open[&p=] solo para revisar estados
+const SHOT = QS.get('shot');
+if (SHOT) {
+  $('t').value = 'Prueba';
+  if (SHOT === 'note') { $('fold').onclick(); note.x = note.hx; note.y = note.hy; }
+  if (SHOT === 'burn') { document.body.dataset.s = 'burn'; note.x = F.cx; note.y = F.fy - F.ow * .05; tBurn = .35 + (+QS.get('p') || .5) * 2.8; }
+  if (SHOT === 'reveal') { document.body.dataset.s = 'reveal'; tReveal = 9; }
+  if (SHOT === 'open') { tReveal = 9; openPaper(); }
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
