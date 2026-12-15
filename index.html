@@ -270,7 +270,7 @@ const DAYS = [
     link: { url: 'https://oni4042307.github.io/adviento/bola/', text: 'ábrelo ♡' } },
   { ico: 'stickers/d16.png', title: 'Día 16', msg: '', img: '',
     link: { url: 'https://oni4042307.github.io/adviento/muerdago/', text: 'ábrelo ♡' } },
-  { ico: 'stickers/d17.png', title: 'Día 17', msg: 'Mensaje del día 17', img: '' },
+  { ico: 'stickers/d17.png', title: 'Día 17', msg: '', img: '', link: { url: 'https://oni4042307.github.io/adviento/galleta/', text: 'ábrelo ♡' } },
   { ico: 'stickers/d18.png', title: 'Día 18', msg: 'Mensaje del día 18', img: '' },
   { ico: 'stickers/d19.png', title: 'Día 19', msg: 'Mensaje del día 19', img: '' },
   { ico: 'stickers/d20.png', title: 'Día 20', msg: 'Mensaje del día 20', img: '' },
@@ -501,6 +501,8 @@ playBtn.addEventListener('click', (e) => {
   e.stopPropagation();
   if (bgm.paused) { userPaused = false; play(); } else { userPaused = true; bgm.pause(); }
 });
+// Al abrir la página de una puerta (bola, caja, ramo...) se pausa la canción del calendario para que solo suene la de esa página
+document.getElementById('m-link').addEventListener('click', () => bgm.pause());
 
 let toastTimer;
 function toast(text) {
