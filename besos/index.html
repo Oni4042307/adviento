@@ -207,7 +207,8 @@ function frame(t) {
   g.textAlign = 'center'; g.textBaseline = 'middle';
   for (const it of items || []) {
     g.save(); g.translate(it.x * W, it.y * H); g.rotate(it.rot);
-    g.fillText(it.bad ? '💔' : '💋', 0, 0); g.restore();
+    if (it.bad) { g.fillStyle = '#000000aa'; g.beginPath(); g.arc(0, 0, fs * .62, 0, 7); g.fill(); g.strokeStyle = '#9aa3b5'; g.lineWidth = 2; g.stroke(); g.fillStyle = '#fff'; }
+    g.fillText(it.bad ? '🪨' : '💋', 0, 0); g.restore();
   }
 
   for (let i = parts.length - 1; i >= 0; i--) {
