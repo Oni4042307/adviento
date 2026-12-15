@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Atrapa besos 💋</title>
+<link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Caveat:wght@700&family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;overflow:hidden;background:#1a0b1e;color:#fff;user-select:none;-webkit-user-select:none;touch-action:none;font-family:'Baloo 2',system-ui,sans-serif}
+  canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+  #hud{position:fixed;top:calc(10px + env(safe-area-inset-top));left:14px;right:14px;display:flex;justify-content:space-between;align-items:center;pointer-events:none;font-weight:800}
+  #score{font-size:2.6rem;line-height:1;text-shadow:0 3px 0 #0006}
+  #lives{font-size:1.5rem;letter-spacing:2px}
+  #bar{position:fixed;top:calc(66px + env(safe-area-inset-top));left:14px;right:14px;height:8px;border-radius:9px;background:#ffffff1f;pointer-events:none}
+  #bar i{position:absolute;left:0;top:0;bottom:0;border-radius:9px;background:linear-gradient(90deg,#ff7aa8,#ff2e63);width:0}
+  #bar b{position:absolute;top:-9px;width:26px;height:26px;margin-left:-13px;border-radius:50%;background:#3a1b40;border:2px solid #ffffff55;display:grid;place-items:center;font-size:.8rem}
+  #bar b.on{background:#ffd34d;border-color:#fff;color:#5a2a00}
+  .scr{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;background:#1a0b1ecc;backdrop-filter:blur(3px)}
+  body[data-s=menu] #menu, body[data-s=over] #over{display:flex}
+  h1{font-family:'Permanent Marker',cursive;font-weight:400;font-size:clamp(2rem,10vw,3rem);transform:rotate(-3deg);color:#ffe3ee;text-shadow:0 4px 0 #ff2e63}
+  .big{font-size:5rem;line-height:1;animation:bob 1.6s ease-in-out infinite}
+  @keyframes bob{50%{transform:translateY(-10px) rotate(8deg)}}
+  button{font:800 1.3rem 'Baloo 2',sans-serif;border:0;border-radius:99px;padding:12px 38px;background:#ff2e63;color:#fff;box-shadow:0 5px 0 #a3123a;cursor:pointer}
+  button:active{transform:translateY(3px);box-shadow:0 2px 0 #a3123a}
+  #final{font-size:4rem;font-weight:800;line-height:1}
+  #rec{opacity:.75;font-size:1.1rem}
+  .tickets{display:flex;flex-direction:column;gap:10px;width:min(340px,92vw)}
+  .tk{position:relative;display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:12px;background:#ffffff14;border:2px dashed #ffffff33;text-align:left}
+  .tk em{font-style:normal;font-size:1.6rem}
+  .tk div{flex:1;font-family:'Caveat',cursive;font-size:1.35rem;line-height:1.05;color:#ffffff66}
+  .tk small{font-family:'Baloo 2';font-size:.85rem;opacity:.6}
+  .tk.on{background:#fff6e8;border:2px dashed #ff2e63;transform:rotate(-1deg)}
+  .tk.on div{color:#b0123f}
+  .tk.on small{color:#7a3a4a;opacity:1}
+  #call{position:fixed;left:0;right:0;top:38%;text-align:center;font-family:'Permanent Marker',cursive;font-size:clamp(1.8rem,9vw,2.8rem);color:#ffd34d;text-shadow:0 4px 0 #a3123a;pointer-events:none;opacity:0}
+  #call.go{animation:call 1.6s ease-out}
+  @keyframes call{0%{opacity:0;transform:scale(.4)}15%{opacity:1;transform:scale(1.15)}30%{transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:translateY(-30px)}}
+</style>
+</head>
+<body data-s="menu">
+<canvas id="cv"></canvas>
+<div id="hud"><span id="score">0</span><span id="lives"></span></div>
+<div id="bar"><i id="fill"></i></div>
+<div id="call"></div>
+
+<div class="scr" id="menu">
+  <div class="big">💋</div>
+  <h1>Atrapa besos</h1>
+  <div class="tickets"></div>
+  <button id="play">Jugar</button>
+</div>
+
+<div class="scr" id="over">
+  <div id="final">0</div>
+  <div id="rec"></div>
+  <div class="tickets"></div>
+  <button id="again">Otra</button>
+  <button id="tomenu" style="background:#ffffff22;box-shadow:none;font-size:1rem;padding:8px 26px">Menú</button>
+</div>
+
+<script>
+const QS = new URLSearchParams(location.search);
+const TOPIC = QS.get('topic') || 'nita-1111-7041b4ef1a14';   // ?topic=... solo para pruebas
+const $ = id => document.getElementById(id);
+const cv = $('cv'), g = cv.getContext('2d');
+
+// Dificultad exponencial: cada beso multiplica la velocidad y acorta el intervalo
+const P = { v0: 0.30, gv: 1.04, i0: 0.95, gi: 0.965, imin: 0.16, catchW: 0.12, bad0: 0.10, badK: 0.005, badMax: 0.35 };
+const VALES = [
+  { n: 15, ico: '📝', t: 'Lista de 10 cosas que amo de ti' },
+  { n: 35, ico: '❓', t: 'Vale por 1 pregunta' },
+  { n: 55, ico: '🔥', t: 'Vale por 3 preguntas' },
+];
+const KEY = 'besos18';
+let st = JSON.parse(localStorage.getItem(KEY) || '{"best":0,"got":[]}');
+const save = () => localStorage.setItem(KEY, JSON.stringify(st));
+
+let W, H, dpr;
+function resize() {
+  dpr = Math.min(devicePixelRatio || 1, 2);
+  W = innerWidth; H = innerHeight;
+  cv.width = W * dpr; cv.height = H * dpr;
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+addEventListener('resize', resize); resize();
+
+// fondo: nieve suave
+const snow = Array.from({ length: 70 }, () => ({ x: Math.random(), y: Math.random(), r: Math.random() * 2 + .6, s: Math.random() * .04 + .02 }));
+
+// barra de vales
+VALES.forEach(v => { const b = document.createElement('b'); b.textContent = v.ico; b.style.left = (v.n / 60 * 100) + '%'; b.id = 'm' + v.n; $('bar').appendChild(b); });
+function drawTickets() {
+  const html = VALES.map(v => {
+    const on = st.got.includes(v.n);
+    return `<div class="tk ${on ? 'on' : ''}"><em>${on ? v.ico : '🔒'}</em><div>${on ? v.t : '???'}</div><small>${v.n} 💋</small></div>`;
+  }).join('');
+  document.querySelectorAll('.tickets').forEach(e => e.innerHTML = html);
+  VALES.forEach(v => $('m' + v.n).classList.toggle('on', st.got.includes(v.n)));
+}
+drawTickets();
+
+// sonido
+let ac;
+function beep(f, d = .09, type = 'sine', vol = .15) {
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    const o = ac.createOscillator(), a = ac.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, ac.currentTime);
+    o.frequency.exponentialRampToValueAtTime(f * 1.5, ac.currentTime + d);
+    a.gain.setValueAtTime(vol, ac.currentTime); a.gain.exponentialRampToValueAtTime(.001, ac.currentTime + d);
+    o.connect(a).connect(ac.destination); o.start(); o.stop(ac.currentTime + d);
+  } catch (e) {}
+}
+
+function call(t) { const c = $('call'); c.textContent = t; c.classList.remove('go'); void c.offsetWidth; c.classList.add('go'); }
+
+function notify(v) {
+  fetch(`https://ntfy.sh/${TOPIC}?` + new URLSearchParams({ title: 'Atrapa besos 💋', tags: 'kiss' }),
+    { method: 'POST', body: `Nita atrapó ${v.n} besos y desbloqueó: ${v.t}` }).catch(() => {});
+}
+
+// juego
+let items = [], px = .5, score, lives, spawnT, last = performance.now(), running = false, parts = [], shake = 0;
+function start() {
+  items = []; parts = []; px = .5; score = 0; lives = 3; spawnT = .6; shake = 0;
+  $('score').textContent = 0; $('fill').style.width = '0';
+  $('lives').textContent = '❤️❤️❤️';
+  document.body.dataset.s = 'play'; running = true; last = performance.now();
+  beep(520, .12);
+}
+$('play').onclick = $('again').onclick = start;
+$('tomenu').onclick = () => document.body.dataset.s = 'menu';
+
+function move(e) { if (running) px = Math.min(.95, Math.max(.05, e.clientX / W)); }
+addEventListener('pointerdown', move); addEventListener('pointermove', move);
+
+function spawn() {
+  const bad = Math.random() < Math.min(P.badMax, P.bad0 + P.badK * score);
+  items.push({ x: .08 + Math.random() * .84, y: -.06, bad, rot: (Math.random() - .5) * .6, sp: P.v0 * Math.pow(P.gv, score) * (.9 + Math.random() * .2) });
+}
+function burst(x, y, col) { for (let i = 0; i < 12; i++) parts.push({ x, y, vx: (Math.random() - .5) * 2.4, vy: -Math.random() * 2, t: 1, col }); }
+
+function lose() {
+  lives--; shake = .35; beep(140, .25, 'square', .1);
+  $('lives').textContent = '❤️'.repeat(Math.max(0, lives)) + '🤍'.repeat(3 - Math.max(0, lives));
+  if (navigator.vibrate) navigator.vibrate(80);
+  if (lives <= 0) end();
+}
+function end() {
+  running = false;
+  if (score > st.best) st.best = score;
+  save();
+  $('final').textContent = score + ' 💋';
+  const nx = VALES.find(v => !st.got.includes(v.n));
+  $('rec').textContent = 'Récord: ' + st.best + (nx ? ` · siguiente vale: ${nx.n} 💋` : ' · ¡todos los vales!');
+  drawTickets();
+  setTimeout(() => document.body.dataset.s = 'over', 500);
+}
+function catchKiss(it) {
+  score++; $('score').textContent = score;
+  $('fill').style.width = Math.min(100, score / 60 * 100) + '%';
+  beep(660 + Math.min(score, 60) * 12, .08);
+  burst(it.x, it.y, '#ff4f7f');
+  const v = VALES.find(v => v.n === score);
+  if (v && !st.got.includes(v.n)) {
+    st.got.push(v.n); save(); drawTickets(); notify(v);
+    call('¡Vale desbloqueado!'); beep(880, .3, 'triangle', .2);
+  }
+}
+
+const JAR_Y = .87;
+function frame(t) {
+  const dt = Math.min(.05, (t - last) / 1000); last = t;
+  g.clearRect(0, 0, W, H);
+  const sx = shake > 0 ? (Math.random() - .5) * 14 * shake : 0;
+  shake = Math.max(0, shake - dt);
+  g.save(); g.translate(sx, 0);
+
+  g.fillStyle = '#fff';
+  for (const s of snow) {
+    s.y += s.s * dt; if (s.y > 1) s.y = 0;
+    g.globalAlpha = .35; g.beginPath(); g.arc(s.x * W, s.y * H, s.r, 0, 7); g.fill();
+  }
+  g.globalAlpha = 1;
+
+  if (running) {
+    spawnT -= dt;
+    if (spawnT <= 0) { spawn(); spawnT = Math.max(P.imin, P.i0 * Math.pow(P.gi, score)); }
+    for (const it of items) { it.py = it.y; it.y += it.sp * dt; }
+    for (let i = items.length - 1; i >= 0; i--) {
+      const it = items[i];
+      if (it.y >= JAR_Y - .02 && it.py <= JAR_Y + .04 && Math.abs(it.x - px) < P.catchW) {
+        items.splice(i, 1);
+        if (it.bad) { burst(it.x, it.y, '#8a8a9a'); lose(); } else catchKiss(it);
+        if (!running) break;
+      } else if (it.y > 1.05) {
+        items.splice(i, 1);
+        if (!it.bad) lose();
+        if (!running) break;
+      }
+    }
+  }
+
+  const fs = Math.min(W, H) * .1;
+  g.font = `${fs}px system-ui, "Apple Color Emoji", "Segoe UI Emoji"`;
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  for (const it of items || []) {
+    g.save(); g.translate(it.x * W, it.y * H); g.rotate(it.rot);
+    g.fillText(it.bad ? '💔' : '💋', 0, 0); g.restore();
+  }
+
+  for (let i = parts.length - 1; i >= 0; i--) {
+    const p = parts[i]; p.t -= dt * 1.8; if (p.t <= 0) { parts.splice(i, 1); continue; }
+    p.x += p.vx * dt * .3; p.y += p.vy * dt * .3; p.vy += 4 * dt;
+    g.globalAlpha = p.t; g.fillStyle = p.col; g.beginPath(); g.arc(p.x * W, p.y * H, 4 * p.t + 1, 0, 7); g.fill();
+  }
+  g.globalAlpha = 1;
+
+  if (running || document.body.dataset.s === 'over') drawJar(px * W, JAR_Y * H, P.catchW * W);
+  g.restore();
+  requestAnimationFrame(frame);
+}
+
+function drawJar(x, y, hw) {
+  const h = hw * 1.15;
+  g.save(); g.translate(x, y);
+  g.fillStyle = '#ffffff22'; g.strokeStyle = '#ffffffcc'; g.lineWidth = 3;
+  g.beginPath();
+  g.moveTo(-hw * .8, -h * .25);
+  g.quadraticCurveTo(-hw, h * .9, 0, h * .95);
+  g.quadraticCurveTo(hw, h * .9, hw * .8, -h * .25);
+  g.closePath(); g.fill(); g.stroke();
+  g.fillStyle = '#ff2e63'; g.beginPath(); g.ellipse(0, -h * .25, hw * .85, h * .12, 0, 0, 7); g.fill();
+  g.font = `${hw * .7}px system-ui, "Apple Color Emoji", "Segoe UI Emoji"`;
+  g.fillText('❤️', 0, h * .4);
+  g.restore();
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
