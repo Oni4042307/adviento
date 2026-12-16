@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>¿Cuánto me conoces? 🎄</title>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Permanent+Marker&family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;overflow:hidden;color:#fff;user-select:none;-webkit-user-select:none;font-family:'Baloo 2',system-ui,sans-serif;
+    background:radial-gradient(ellipse at 50% 30%,#1d3557 0%,#0b1a2e 70%)}
+  #snow{position:fixed;inset:0;pointer-events:none}
+  #title{position:fixed;left:0;right:0;top:calc(14px + env(safe-area-inset-top));text-align:center;font-family:'Permanent Marker',cursive;font-size:clamp(1.5rem,7vw,2.1rem);
+    color:#fff6e8;text-shadow:0 3px 0 #8a6a12;transform:rotate(-2deg)}
+  #tree{position:fixed;left:50%;top:calc(58px + env(safe-area-inset-top));transform:translateX(-50%);height:46vh;max-height:400px}
+  .b{transition:fill .5s,filter .5s}
+  .b.on{filter:url(#glow)}
+  .b.off{fill:#3a4452}
+  #star{transition:fill .6s,filter .6s}
+  #star.on{fill:#ffe27a;filter:url(#glow)}
+  #panel{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(380px,92vw)}
+  .card{background:#fbf3e2;color:#3a1a10;border-radius:6px;padding:16px 16px 14px;box-shadow:0 12px 30px #000a;animation:in .45s cubic-bezier(.2,1.3,.4,1)}
+  @keyframes in{from{transform:translateY(30px) scale(.94);opacity:0}}
+  .n{font-size:.95rem;color:#a8873a;font-weight:800}
+  .q{font-family:'Caveat',cursive;font-size:1.75rem;line-height:1.1;color:#5a1020;margin:2px 0 10px}
+  .op{display:block;width:100%;text-align:left;font:600 1.05rem 'Baloo 2',sans-serif;color:#3a1a10;background:#fff;border:2px solid #e6d7b8;border-radius:10px;padding:9px 12px;margin-top:7px;cursor:pointer}
+  .op:active{transform:scale(.98)}
+  .op.ok{background:#d9f2df;border-color:#2fa35a}
+  .op.bad{background:#f7d6d9;border-color:#c8102e}
+  .btn{display:block;margin:12px auto 0;font:800 1.15rem 'Baloo 2',sans-serif;color:#fff;background:#b3122e;border:0;border-radius:24px;padding:9px 26px;box-shadow:0 4px 0 #6e0a1b;cursor:pointer}
+  .btn:active{transform:translateY(3px);box-shadow:0 1px 0 #6e0a1b}
+  .big{font-family:'Caveat',cursive;font-size:2rem;color:#b3122e;line-height:1.05;text-align:center}
+  .sub{text-align:center;font-size:1.05rem;margin-top:6px}
+  .vale{border:2px dashed #b3122e;border-radius:8px;padding:12px;margin-top:10px;text-align:center;background:#fff8ec}
+  .vale h3{font-family:'Permanent Marker',cursive;color:#b3122e;font-size:1.5rem;font-weight:400}
+  .vale p{font-family:'Caveat',cursive;font-size:1.45rem;line-height:1.1;margin-top:4px}
+  .vale small{display:block;font-size:.85rem;color:#a8873a;margin-top:6px}
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas>
+<div id="title">¿Cuánto me conoces?</div>
+<svg id="tree" viewBox="0 0 200 240">
+  <defs><filter id="glow" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="3.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+  <rect x="88" y="205" width="24" height="28" rx="3" fill="#6b3d1f"/>
+  <polygon points="100,40 150,110 50,110" fill="#1f7a3e"/>
+  <polygon points="100,80 168,160 32,160" fill="#1b6b36"/>
+  <polygon points="100,125 186,212 14,212" fill="#175e2f"/>
+  <path d="M62 100 Q100 118 138 98 M44 150 Q100 172 156 148 M30 200 Q100 224 170 198" stroke="#e8c45a" stroke-width="2" fill="none" opacity=".7"/>
+  <polygon id="star" points="100,8 107,26 126,26 111,37 117,55 100,44 83,55 89,37 74,26 93,26" fill="#5b5f66"/>
+  <g id="balls"></g>
+</svg>
+<div id="panel"></div>
+
+<script>
+// ===== PREGUNTAS (borrador: cámbialas por las tuyas). La primera opción es la correcta; se barajan solas =====
+const PREGUNTAS = [
+  { q: '¿El lugar del mundo que más ganas tengo de conocer es?', o: ['China', 'Japón', 'Alemania', 'Suiza'] },
+  { q: '¿Y qué es lo que más me gusta de mi personalidad?', o: ['Que no duro mucho enojado si algo me molesta', 'Que soy autista', 'Que me puedo súper concentrar en algo', 'Que creo que soy gracioso'] },
+  { q: '¿Sabes cuál es mi animal favorito?', o: ['Panda', 'Gatos', 'Tiburón', 'Pingüino'] },
+  { q: 'Si pudiera viajar al pasado o al futuro, ¿a dónde crees que preferiría ir?', o: ['Futuro', 'Pasado'] },
+  { q: '¿Qué tan feliz crees que soy?', o: ['Jesu mio señol nunca he sido ma feliz en mi vida gracia a la mujer mia papa dio', 'Feliz', 'Muy feliz', 'Extremadamente feliz'] },
+  { q: '¿Cuál es la bebida a la que nunca podré resistirme?', o: ['Monster Blanca', 'Coca-Cola Zero', 'Hatsu Azul', 'Agua'] },
+  { q: '¿Qué tipo de ropa nunca usaría?', o: ['Skinny Jeans', 'Ropa de cuero', 'Gabanes', 'Corporativo'] },
+];
+const QS = new URLSearchParams(location.search);
+const TOPIC = QS.get('topic') || 'nita-1111-7041b4ef1a14';   // ?topic=... solo para pruebas
+const KEY = 'quiz22';
+if (QS.has('reset')) localStorage.removeItem(KEY);   // ?reset=1 vuelve a empezar
+const $ = id => document.getElementById(id);
+const N = PREGUNTAS.length;
+
+// bolitas del árbol
+const POS = [[100, 72], [72, 100], [130, 98], [62, 142], [100, 150], [140, 140], [100, 196]];
+const BCOL = ['#e0364f', '#ffd34d', '#2f7fd6', '#a04fd6', '#ff8a3d', '#e0364f', '#ffd34d'];
+$('balls').innerHTML = POS.slice(0, N).map(([x, y], i) => `<circle class="b off" id="b${i}" cx="${x}" cy="${y}" r="8"/>`).join('');
+const light = (i, on) => { const b = $('b' + i); b.classList.toggle('off', !on); b.classList.toggle('on', on); b.style.fill = on ? BCOL[i % BCOL.length] : ''; };
+
+let ac;
+function snd(kind) {
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    const t = ac.currentTime, notes = kind === 'ok' ? [880, 1320] : kind === 'win' ? [660, 880, 1100, 1320, 1760] : [220, 165];
+    notes.forEach((f, i) => {
+      const o = ac.createOscillator(), g = ac.createGain(); o.type = kind === 'bad' ? 'triangle' : 'sine'; o.frequency.value = f;
+      g.gain.setValueAtTime(.12, t + i * .09); g.gain.exponentialRampToValueAtTime(.001, t + i * .09 + .35);
+      o.connect(g).connect(ac.destination); o.start(t + i * .09); o.stop(t + i * .09 + .4);
+    });
+  } catch (e) {}
+}
+function avisar(msg) {
+  fetch(`https://ntfy.sh/${TOPIC}?` + new URLSearchParams({ title: 'Quiz de Nita 🎄', tags: 'christmas_tree' }), { method: 'POST', body: msg }).catch(() => {});
+}
+
+const VALE = `<div class="vale"><h3>Vale Bitácora</h3><p>Te escribo una página sobre el día que te conocí, contada desde mi lado.</p><small>canjeable cuando quieras ♡</small></div>`;
+let i = 0, ok = 0, intento = 0, lock = false;
+
+function intro() {
+  $('panel').innerHTML = `<div class="card"><div class="big">7 preguntas, 7 bolitas</div>
+    <div class="sub">Cada acierto prende una bolita del árbol.<br>Si las prendes todas, ganas un vale.</div>
+    <button class="btn" onclick="start()">Empezar</button></div>`;
+}
+function start() {
+  i = 0; ok = 0; intento++; for (let k = 0; k < N; k++) light(k, false); $('star').classList.remove('on');
+  pregunta();
+}
+function pregunta() {
+  const p = PREGUNTAS[i], ops = p.o.map((t, k) => ({ t, k })).sort(() => Math.random() - .5);
+  $('panel').innerHTML = `<div class="card"><div class="n">Pregunta ${i + 1} de ${N}</div><div class="q">${p.q}</div>` +
+    ops.map(o => `<button class="op" data-k="${o.k}">${o.t}</button>`).join('') + `</div>`;
+  lock = false;
+  $('panel').querySelectorAll('.op').forEach(b => b.onclick = () => responder(b));
+}
+function responder(b) {
+  if (lock) return; lock = true;
+  const bien = b.dataset.k === '0';
+  b.classList.add(bien ? 'ok' : 'bad');
+  if (bien) { ok++; light(i, true); snd('ok'); } else snd('bad');
+  setTimeout(() => { i++; i < N ? pregunta() : final(); }, 900);
+}
+function final() {
+  avisar(`Nita acertó ${ok} de ${N} (intento ${intento})`);
+  if (ok === N) {
+    localStorage.setItem(KEY, 'won'); $('star').classList.add('on'); snd('win'); ganado();
+  } else {
+    $('panel').innerHTML = `<div class="card"><div class="big">Prendiste ${ok} de ${N}</div>
+      <div class="sub">El árbol necesita todas sus bolitas para encender la estrella…</div>
+      <button class="btn" onclick="start()">Otra vez</button></div>`;
+  }
+}
+function ganado() {
+  for (let k = 0; k < N; k++) light(k, true); $('star').classList.add('on');
+  $('panel').innerHTML = `<div class="card"><div class="big">¡Me conoces toda! ✨</div>${VALE}</div>`;
+}
+localStorage.getItem(KEY) === 'won' ? ganado() : intro();
+
+// nieve
+const cv = $('snow'), g = cv.getContext('2d'); let W, H, flakes = [];
+function size() { const d = devicePixelRatio || 1; W = innerWidth; H = innerHeight; cv.width = W * d; cv.height = H * d; g.setTransform(d, 0, 0, d, 0, 0); }
+size(); addEventListener('resize', size);
+for (let k = 0; k < 60; k++) flakes.push({ x: Math.random() * W, y: Math.random() * H, r: 1 + Math.random() * 2.2, v: 15 + Math.random() * 30, p: Math.random() * 7 });
+let last = performance.now();
+(function f(t) {
+  const dt = Math.min(.05, (t - last) / 1000); last = t; g.clearRect(0, 0, W, H); g.fillStyle = '#ffffffb0';
+  for (const s of flakes) { s.y += s.v * dt; s.x += Math.sin(t / 900 + s.p) * .3; if (s.y > H) { s.y = -4; s.x = Math.random() * W; } g.beginPath(); g.arc(s.x, s.y, s.r, 0, 7); g.fill(); }
+  requestAnimationFrame(f);
+})(last);
+</script>
+</body>
+</html>

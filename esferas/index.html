@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Esferas ✨</title>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Permanent+Marker&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;overflow:hidden;background:#0b1a2e;color:#fff;user-select:none;-webkit-user-select:none;touch-action:none;font-family:system-ui,sans-serif}
+  #cv{position:fixed;inset:0;width:100%;height:100%;display:block}
+  #title{position:fixed;left:0;right:0;top:calc(16px + env(safe-area-inset-top));text-align:center;font-family:'Permanent Marker',cursive;font-size:clamp(1.6rem,7.4vw,2.2rem);
+    color:#fff6e8;text-shadow:0 3px 0 #8a6a12;transform:rotate(-2deg);pointer-events:none;transition:opacity .4s}
+  #pips{position:fixed;left:0;right:0;top:calc(62px + env(safe-area-inset-top));display:flex;justify-content:center;gap:8px;pointer-events:none}
+  #pips i{width:16px;height:16px;border-radius:50%;border:2px solid #f0c75e88;background:#0003;transition:all .4s}
+  #pips i.on{background:radial-gradient(circle at 35% 35%,#fff6c8,#f0c75e 45%,#a87a14);border-color:#fff6c8;box-shadow:0 0 10px #f0c75e}
+  #toast{position:fixed;left:50%;top:42%;width:min(320px,84vw);transform:translate(-50%,-50%) scale(.6) rotate(-3deg);opacity:0;pointer-events:none;
+    background:#fbf3e2;color:#5a1020;border-radius:3px;padding:18px 20px;text-align:center;box-shadow:0 12px 30px #000a;font-family:'Caveat',cursive;font-size:1.6rem;line-height:1.15;transition:all .35s cubic-bezier(.3,1.5,.5,1)}
+  #toast small{display:block;font-size:1.1rem;color:#a8873a}
+  #toast.on{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(-2deg)}
+  #card{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:18px;background:#000a}
+  body.done #card{display:flex}
+  #card .p{width:min(360px,92vw);max-height:88vh;overflow:auto;background:#fbf3e2;color:#3a1a10;border-radius:4px;padding:22px 22px 18px;box-shadow:0 14px 40px #000c;
+    font-family:'Caveat',cursive;transform:rotate(-1deg);animation:up .8s cubic-bezier(.2,1.3,.4,1)}
+  @keyframes up{from{transform:translateY(40vh) scale(.5) rotate(8deg);opacity:0}}
+  #card h2{font-size:2.1rem;color:#b3122e;line-height:1;margin-bottom:10px}
+  #list{font-size:1.5rem;line-height:1.18;text-align:center;padding:6px 0}
+  #list span{opacity:0;display:inline;animation:w .6s forwards}
+  #toast b{color:#b3122e;font-weight:inherit;text-decoration:underline #d4a62a}
+  @keyframes w{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}
+  #card .f{text-align:right;font-size:1.5rem;color:#b3122e;margin-top:8px}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div id="title">Rompe las doradas</div>
+<div id="pips"></div>
+<div id="toast"></div>
+<div id="card"><div class="p"><h2>Para ti…</h2><div id="list"></div><div class="f">— tuyo ♡</div></div></div>
+
+<script>
+// ===== FRASE (borrador): separa las partes con | — cada esfera dorada suelta una parte =====
+const FRASE = 'La mujer más hermosa | que he visto en mi vida. | Y lo sé por cómo se me desvía sola la vista | a cosas moradas porque me recuerdan a ti, | a cosas de Cinna porque me recuerdan a ti, | a cosas de Coraline porque me recuerdan a ti, | a ti cuando estamos juntos | porque es una alegría y calidez | que nada nunca me había hecho sentir así.';
+const FRASES = FRASE.split('|').map(x => x.trim()).filter(Boolean);
+const QS = new URLSearchParams(location.search);
+const KEY = 'esferas21';
+if (QS.has('reset')) localStorage.removeItem(KEY);   // ?reset=1 vuelve a empezar
+const $ = id => document.getElementById(id);
+const cv = $('cv'), g = cv.getContext('2d');
+let got = JSON.parse(localStorage.getItem(KEY) || '[]');
+const save = () => localStorage.setItem(KEY, JSON.stringify(got));
+
+FRASES.forEach(() => $('pips').appendChild(document.createElement('i')));
+const pips = () => [...$('pips').children].forEach((p, i) => p.classList.toggle('on', i < got.length));
+pips();
+
+let W, H, dpr, R, bg;
+function resize() {
+  dpr = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight;
+  cv.width = W * dpr; cv.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  R = Math.min(W, H) * .085;
+  bg = document.createElement('canvas'); bg.width = W * dpr; bg.height = H * dpr;
+  const b = bg.getContext('2d'); b.scale(dpr, dpr);
+  const gr = b.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#0b1a2e'); gr.addColorStop(1, '#1a2f4d');
+  b.fillStyle = gr; b.fillRect(0, 0, W, H);
+  let s = 5; const rnd = () => (s = (s * 9301 + 49297) % 233280) / 233280;
+  for (let i = 0; i < 22; i++) {
+    const x = rnd() * W, y = rnd() * H * .7, r = 12 + rnd() * 30, c = ['255,215,120', '255,150,150', '170,220,255'][i % 3];
+    const rg = b.createRadialGradient(x, y, 0, x, y, r); rg.addColorStop(0, `rgba(${c},.18)`); rg.addColorStop(1, `rgba(${c},0)`);
+    b.fillStyle = rg; b.beginPath(); b.arc(x, y, r, 0, 7); b.fill();
+  }
+  // piso con nieve
+  b.fillStyle = '#e8eef6'; b.beginPath(); b.moveTo(0, H * .93);
+  for (let x = 0; x <= W; x += 20) b.lineTo(x, H * .93 + Math.sin(x / 37) * 5);
+  b.lineTo(W, H); b.lineTo(0, H); b.fill();
+}
+addEventListener('resize', resize); resize();
+
+// ---------- sonido ----------
+let ac;
+function snd(kind) {
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    const t = ac.currentTime;
+    if (kind === 'glass') {
+      for (let i = 0; i < 5; i++) {
+        const o = ac.createOscillator(), gg = ac.createGain(); o.type = 'sine';
+        o.frequency.value = 2200 + Math.random() * 3000;
+        gg.gain.setValueAtTime(.08, t + i * .02); gg.gain.exponentialRampToValueAtTime(.001, t + i * .02 + .25);
+        o.connect(gg).connect(ac.destination); o.start(t + i * .02); o.stop(t + i * .02 + .3);
+      }
+    } else {
+      const o = ac.createOscillator(), gg = ac.createGain(); o.type = 'triangle';
+      const f = kind === 'boing' ? 180 : 660;
+      o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(kind === 'boing' ? 120 : 1320, t + .15);
+      gg.gain.setValueAtTime(.15, t); gg.gain.exponentialRampToValueAtTime(.001, t + .3);
+      o.connect(gg).connect(ac.destination); o.start(); o.stop(t + .35);
+    }
+  } catch (e) {}
+}
+
+// ---------- esferas ----------
+const COLS = [['#e0364f', '#7a0f1f'], ['#2f7fd6', '#123a6b'], ['#2fa35a', '#11502a'], ['#c7ccd6', '#6b7280'], ['#a04fd6', '#4a1670']];
+const GOLD = ['#ffe27a', '#a87a14'];
+let balls = [], shards = [], spawnT = .5, sinceGold = 0, toastUntil = 0, playing = true;
+
+function spawn() {
+  const need = sinceGold > 5 || Math.random() < .18;
+  const gold = need && got.length < FRASES.length;
+  sinceGold = gold ? 0 : sinceGold + 1;
+  const lvl = got.length / FRASES.length;
+  balls.push({ x: R + Math.random() * (W - 2 * R), y: -R * 1.6, vy: H * (.2 + lvl * .16) * (gold ? 1.15 : 1) * (.85 + Math.random() * .3), ph: Math.random() * 7,
+    gold, col: gold ? GOLD : COLS[Math.random() * COLS.length | 0], vx: (Math.random() - .5) * W * (gold ? .35 : .15), hit: 0, r: R * (gold ? .85 : .85 + Math.random() * .25), stripe: Math.random() < .5 });
+}
+
+function drawBall(b, t) {
+  const sway = Math.sin(t / 500 + b.ph) * .18;
+  g.save(); g.translate(b.x, b.y); g.rotate(sway);
+  if (b.hit > 0) g.translate(Math.sin(b.hit * 60) * 5 * b.hit, 0);
+  const r = b.r;
+  // gancho y tapa
+  g.strokeStyle = '#c9b27a'; g.lineWidth = 1.6; g.beginPath(); g.arc(0, -r * 1.22, r * .16, Math.PI, 0); g.stroke();
+  g.fillStyle = '#b8a26a'; g.fillRect(-r * .22, -r * 1.12, r * .44, r * .2);
+  // esfera
+  const gr = g.createRadialGradient(-r * .35, -r * .35, r * .1, 0, 0, r);
+  gr.addColorStop(0, '#ffffff'); gr.addColorStop(.18, b.col[0]); gr.addColorStop(1, b.col[1]);
+  g.fillStyle = gr; g.beginPath(); g.arc(0, 0, r, 0, 7); g.fill();
+  if (b.gold) {
+    g.fillStyle = '#c8102e'; heart(0, r * .08, r * .42);
+    g.globalCompositeOperation = 'lighter'; g.globalAlpha = .25 + .2 * Math.sin(t / 200 + b.ph);
+    const gl = g.createRadialGradient(0, 0, r * .6, 0, 0, r * 1.6); gl.addColorStop(0, '#ffd34d'); gl.addColorStop(1, '#ffd34d00');
+    g.fillStyle = gl; g.beginPath(); g.arc(0, 0, r * 1.6, 0, 7); g.fill();
+    g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+  } else if (b.stripe) {
+    g.save(); g.beginPath(); g.arc(0, 0, r, 0, 7); g.clip();
+    g.fillStyle = '#ffffff55'; g.fillRect(-r, -r * .18, r * 2, r * .14); g.fillRect(-r, r * .12, r * 2, r * .07);
+    g.restore();
+  }
+  g.fillStyle = '#ffffffaa'; g.beginPath(); g.ellipse(-r * .38, -r * .42, r * .16, r * .09, -.7, 0, 7); g.fill();
+  g.restore();
+}
+function heart(x, y, s) {
+  g.beginPath(); g.moveTo(x, y + s * .55);
+  g.bezierCurveTo(x - s * 1.1, y - s * .1, x - s * .5, y - s * .85, x, y - s * .3);
+  g.bezierCurveTo(x + s * .5, y - s * .85, x + s * 1.1, y - s * .1, x, y + s * .55); g.fill();
+}
+function shatter(b, k = 1) {
+  for (let i = 0; i < 18 * k; i++) {
+    const a = Math.random() * 7, sp = 100 + Math.random() * 320;
+    shards.push({ x: b.x, y: b.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 120, r: Math.random() * 7, vr: (Math.random() - .5) * 14, s: b.r * (.15 + Math.random() * .25), col: Math.random() < .5 ? b.col[0] : b.col[1], t: 1 });
+  }
+}
+
+function tapAt(x, y) {
+  for (let i = balls.length - 1; i >= 0; i--) {
+    const b = balls[i];
+    if (Math.hypot(x - b.x, y - b.y) > b.r * 1.25) continue;
+    if (b.gold) {
+      balls.splice(i, 1); shatter(b); snd('glass');
+      const idx = got.length; got.push(idx); save(); pips();
+      showToast(idx);
+      if (got.length >= FRASES.length) { playing = false; setTimeout(finish, 2600); }
+    } else { b.hit = 1; b.vy *= .6; snd('boing'); }
+    return;
+  }
+}
+addEventListener('pointerdown', e => { if (!document.body.classList.contains('done')) tapAt(e.clientX, e.clientY); });
+
+function showToast(n) {
+  const t = $('toast');
+  t.innerHTML = `<small>pieza ${n + 1} de ${FRASES.length}</small>` + `<b>${FRASES[n]}</b>`;
+  t.classList.add('on'); toastUntil = performance.now() + 2300;
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 2300);
+}
+function finish() {
+  document.body.classList.add('done'); $('title').style.opacity = 0;
+  $('list').innerHTML = FRASES.map((f, i) => `<span style="animation-delay:${.6 + i * .5}s">${f}</span>`).join(' ');
+  snd('chime');
+}
+
+let last = performance.now();
+function frame(t) {
+  const dt = Math.min(.05, (t - last) / 1000); last = t;
+  g.drawImage(bg, 0, 0, W, H);
+  if (playing) {
+    spawnT -= dt;
+    if (spawnT <= 0) { spawn(); spawnT = Math.max(.38, .85 - got.length * .06) * (.7 + Math.random() * .6); }
+  }
+  const floor = H * .93;
+  for (let i = balls.length - 1; i >= 0; i--) {
+    const b = balls[i]; b.y += b.vy * dt; b.x += b.vx * dt; if (b.x < b.r || b.x > W - b.r) { b.vx *= -1; b.x = Math.max(b.r, Math.min(W - b.r, b.x)); } b.hit = Math.max(0, b.hit - dt * 2);
+    if (b.y > floor - b.r * .6) { balls.splice(i, 1); shatter(b, .6); if (b.gold) snd('glass'); continue; }
+    drawBall(b, t);
+  }
+  for (let i = shards.length - 1; i >= 0; i--) {
+    const s = shards[i]; s.t -= dt * .9; if (s.t <= 0) { shards.splice(i, 1); continue; }
+    s.vy += 900 * dt; s.x += s.vx * dt; s.y += s.vy * dt; s.r += s.vr * dt;
+    if (s.y > floor) { s.y = floor; s.vy *= -.25; s.vx *= .6; }
+    g.save(); g.globalAlpha = Math.min(1, s.t * 2); g.translate(s.x, s.y); g.rotate(s.r);
+    g.fillStyle = s.col; g.beginPath(); g.moveTo(0, -s.s); g.lineTo(s.s * .6, s.s * .5); g.lineTo(-s.s * .5, s.s * .3); g.fill(); g.restore();
+  }
+  requestAnimationFrame(frame);
+}
+if (got.length >= FRASES.length) { playing = false; finish(); }
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
