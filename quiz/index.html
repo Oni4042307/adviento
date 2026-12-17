@@ -89,7 +89,7 @@ function snd(kind) {
   } catch (e) {}
 }
 function avisar(msg) {
-  fetch(`https://ntfy.sh/${TOPIC}?` + new URLSearchParams({ title: 'Quiz de Nita 🎄', tags: 'christmas_tree' }), { method: 'POST', body: msg }).catch(() => {});
+  fetch(`https://ntfy.envs.net/${TOPIC}?` + new URLSearchParams({ title: 'Quiz de Nita 🎄', tags: 'christmas_tree' }), { method: 'POST', body: msg }).catch(() => {});
 }
 
 const VALE = `<div class="vale"><h3>Vale Bitácora</h3><p>Te escribo una página sobre el día que te conocí, contada desde mi lado.</p><small>canjeable cuando quieras ♡</small></div>`;

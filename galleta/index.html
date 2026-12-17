@@ -856,7 +856,7 @@ async function send(pre) {
   try {
     const blob = pre || await exportImage();
     const msg = `Nita te horneó una ${(SHAPES[shape] || SHAPES.hombre).full} ${'⭐'.repeat(stars)} y la decoró para ti 🍪`;
-    const url = `https://ntfy.sh/${TOPIC}?` + new URLSearchParams({ title: 'Galleta de Nita 🍪', message: msg, tags: 'cookie', filename: 'galleta.jpg' });
+    const url = `https://ntfy.envs.net/${TOPIC}?` + new URLSearchParams({ title: 'Galleta de Nita 🍪', message: msg, tags: 'cookie', filename: 'galleta.jpg' });
     const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 25000);   // con mala señal no se queda pegado
     const r = await fetch(url, { method: 'POST', body: new Blob([blob]), signal: ctl.signal });   // sin tipo: petición simple, sin preflight
     clearTimeout(to);

@@ -56,8 +56,8 @@ const s = [];
 for (let i = 0; i < 140; i++) s.push(`${Math.random() * 100}vw ${Math.random() * 100}vh rgba(255,255,255,${(.3 + Math.random() * .7).toFixed(2)})`);
 document.getElementById('stars').style.boxShadow = s.join(',');
 
-// ponytail: ntfy.sh público; el canal solo es privado porque su nombre es aleatorio
-const CANAL = 'https://ntfy.sh/nita-1111-7041b4ef1a14?title=Deseo%2011%3A11&tags=sparkles';
+// ponytail: ntfy.envs.net público (ntfy.sh bloquea envíos desde páginas web desde 16/12/2026); el canal solo es privado porque su nombre es aleatorio
+const CANAL = 'https://ntfy.envs.net/nita-1111-7041b4ef1a14?title=Deseo%2011%3A11&tags=sparkles';
 const f = document.getElementById('f'), t = document.getElementById('t'), b = document.getElementById('b'), err = document.getElementById('err');
 f.addEventListener('submit', async (e) => {
   e.preventDefault();

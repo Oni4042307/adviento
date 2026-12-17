@@ -150,7 +150,7 @@ const NOTE = 'Querida Nita: recibí tu carta y la leí dos veces. Ya se la pasé
 async function send() {
   if (!st.pending) return;
   try {
-    const r = await fetch(`https://ntfy.sh/${TOPIC}?` + new URLSearchParams({ title: 'Carta de Nita a Santa 🎅', tags: 'santa,love_letter' }), { method: 'POST', body: st.pending });
+    const r = await fetch(`https://ntfy.envs.net/${TOPIC}?` + new URLSearchParams({ title: 'Carta de Nita a Santa 🎅', tags: 'santa,love_letter' }), { method: 'POST', body: st.pending });
     if (r.ok) { st.pending = null; save(); }
   } catch (e) { setTimeout(send, 8000); }
 }

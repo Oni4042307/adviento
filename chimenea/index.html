@@ -66,7 +66,7 @@ const save = () => localStorage.setItem(KEY, JSON.stringify(st));
 async function send() {
   if (!st.pending) return;
   try {
-    const r = await fetch(`https://ntfy.sh/${TOPIC}?` + new URLSearchParams({ title: 'Secreto de Nita 🔥', tags: 'fire' }),
+    const r = await fetch(`https://ntfy.envs.net/${TOPIC}?` + new URLSearchParams({ title: 'Secreto de Nita 🔥', tags: 'fire' }),
       { method: 'POST', body: st.pending });
     if (r.ok) { st.pending = null; save(); }
   } catch (e) {}

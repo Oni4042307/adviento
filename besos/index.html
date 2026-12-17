@@ -116,7 +116,7 @@ function beep(f, d = .09, type = 'sine', vol = .15) {
 function call(t) { const c = $('call'); c.textContent = t; c.classList.remove('go'); void c.offsetWidth; c.classList.add('go'); }
 
 function notify(v) {
-  fetch(`https://ntfy.sh/${TOPIC}?` + new URLSearchParams({ title: 'Atrapa besos 💋', tags: 'kiss' }),
+  fetch(`https://ntfy.envs.net/${TOPIC}?` + new URLSearchParams({ title: 'Atrapa besos 💋', tags: 'kiss' }),
     { method: 'POST', body: `Nita atrapó ${v.n} besos y desbloqueó: ${v.t}` }).catch(() => {});
 }
 
