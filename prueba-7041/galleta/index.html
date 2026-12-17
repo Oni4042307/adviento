@@ -1,0 +1,1123 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#24120a">
+<title>Hornea tu galleta 🍪</title>
+<link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Caveat:wght@700&family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;overflow:hidden;background:#24120a;color:#fff;user-select:none;-webkit-user-select:none;touch-action:none;font-family:'Baloo 2',system-ui,sans-serif}
+  #cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+  header{position:fixed;top:0;left:0;right:0;padding:calc(10px + env(safe-area-inset-top)) 52px 0;text-align:center;pointer-events:none}
+  h1{font-family:'Permanent Marker',cursive;font-weight:400;font-size:clamp(1.7rem,7.4vw,2.4rem);line-height:1.15;color:#fff6e8;transform:rotate(-2deg);white-space:nowrap;
+     text-shadow:0 0 4px #fff,0 0 10px #ffb347,0 0 22px #ff7a1a,0 0 40px #ff2e4d}
+  h1.pop{animation:tpop .45s ease}
+  @keyframes tpop{40%{transform:rotate(-2deg) scale(1.12)}}
+  #steps{display:flex;justify-content:center;gap:6px;margin-top:9px}
+  #steps i{width:26px;height:6px;border-radius:3px;background:rgba(255,255,255,.15);transition:all .3s}
+  #steps i.done{background:#ffe3c2}
+  #steps i.on{width:40px;background:#ff9447;box-shadow:0 0 8px #ff9447}
+  #call{position:fixed;left:0;right:0;top:30%;z-index:3;text-align:center;pointer-events:none;font:800 clamp(2.4rem,11vw,3.4rem) 'Baloo 2',system-ui,sans-serif;color:#fff;
+        text-shadow:0 4px 0 #e0532a,0 8px 20px rgba(0,0,0,.5);opacity:0}
+  #call.on{animation:callp 1.3s ease forwards}
+  @keyframes callp{0%{opacity:0;transform:scale(.3) rotate(-8deg)}18%{opacity:1;transform:scale(1.12) rotate(2deg)}30%{transform:scale(1) rotate(0)}75%{opacity:1}100%{opacity:0;transform:translateY(-30px)}}
+  #mute,#mirror{position:fixed;top:calc(12px + env(safe-area-inset-top));left:10px;width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,220,180,.25);
+        background:rgba(40,20,12,.6);font-size:1.05rem;cursor:pointer}
+  #mirror{left:auto;right:10px;transition:background .2s,box-shadow .2s}
+  #mirror.on{background:linear-gradient(180deg,#ff9447,#e0532a);border-color:#fff;box-shadow:0 0 14px rgba(255,148,71,.75)}
+  body:not([data-stage=deco]) #mirror{display:none}
+  #panel{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto;padding:10px;border-radius:24px;
+         background:rgba(44,22,13,.78);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid rgba(255,220,180,.16);box-shadow:0 12px 30px rgba(0,0,0,.45)}
+  .st{display:none;flex-direction:column;justify-content:center;animation:stin .35s ease}
+  @keyframes stin{from{opacity:0;transform:translateY(10px)}}
+  body[data-stage=masa] #p-masa,body[data-stage=molde] #p-molde,body[data-stage=horno] #p-horno,body[data-stage=deco] #p-deco{display:flex}
+  #p-masa,#p-molde{min-height:66px}
+  .bar{height:26px;margin:0 6px;border-radius:13px;background:rgba(255,255,255,.1);overflow:hidden;box-shadow:inset 0 2px 4px rgba(0,0,0,.4)}
+  .bar i{display:block;height:100%;width:0;border-radius:11px;background:linear-gradient(90deg,#f3c98b,#d9934f);transition:width .12s}
+  #cutters{display:flex;gap:6px;justify-content:center}
+  .cut{flex:1;max-width:66px;border:2px solid transparent;border-radius:14px;background:rgba(255,255,255,.07);padding:4px 0;cursor:pointer;transition:transform .15s,background .2s}
+  .cut canvas{width:52px;height:52px;display:block;margin:0 auto}
+  #cutters.pulse .cut{animation:cpulse 1.2s ease-in-out infinite}
+  #cutters.pulse .cut:nth-child(2){animation-delay:.12s}#cutters.pulse .cut:nth-child(3){animation-delay:.24s}#cutters.pulse .cut:nth-child(4){animation-delay:.36s}#cutters.pulse .cut:nth-child(5){animation-delay:.48s}
+  @keyframes cpulse{30%{transform:translateY(-6px)}60%{transform:none}}
+  #cutters.shake{animation:shk .4s}
+  .cut.on{border-color:#ffd27a;background:rgba(255,210,122,.16);transform:translateY(-3px)}
+  .cut:disabled{opacity:.5}
+  .ovm{position:relative;height:30px;margin:26px 8px 4px;border-radius:15px;background:linear-gradient(90deg,#e3b27c,#d9a46d 30%,#c47c40 62%,#8a4a1f 84%,#3b1c0a);
+       box-shadow:inset 0 2px 5px rgba(0,0,0,.45)}
+  .zone{position:absolute;left:55%;width:20%;top:-5px;bottom:-5px;border:3px solid #ffe27a;border-radius:10px;box-shadow:0 0 10px rgba(255,226,122,.55)}
+  .zone span{position:absolute;left:50%;top:-26px;transform:translateX(-50%);font-size:1rem}
+  .ovm.hot .zone{animation:glow .3s infinite alternate}
+  @keyframes glow{to{box-shadow:0 0 24px #ffe27a,inset 0 0 12px rgba(255,226,122,.6)}}
+  #needle{position:absolute;top:-9px;bottom:-9px;left:0;width:6px;margin-left:-3px;border-radius:3px;background:#fff;box-shadow:0 0 6px rgba(0,0,0,.7)}
+  #takeout.go{animation:gop .45s ease-in-out infinite alternate}
+  @keyframes gop{to{transform:scale(1.05);box-shadow:0 0 26px rgba(255,148,71,.95)}}
+  #opts{display:flex;gap:8px;justify-content:flex-start;align-items:center;min-height:56px;padding:5px 4px 8px;overflow-x:auto;scrollbar-width:none}
+  #opts::-webkit-scrollbar{display:none}
+  #opts>:first-child{margin-left:auto}
+  #opts>:last-child{margin-right:auto}
+  .sw{width:38px;height:38px;border-radius:50%;border:3px solid rgba(255,255,255,.22);flex:0 0 auto;cursor:pointer;transition:transform .15s,box-shadow .15s;
+      box-shadow:inset 0 -5px 8px rgba(0,0,0,.22),inset 0 4px 6px rgba(255,255,255,.35)}
+  .sw.on{transform:scale(1.2);border-color:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.22),inset 0 -5px 8px rgba(0,0,0,.22),inset 0 4px 6px rgba(255,255,255,.35)}
+  .sz{background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;margin-left:6px}
+  .sz i{display:block;border-radius:50%;box-shadow:0 1px 3px rgba(0,0,0,.45)}
+  .cd{width:46px;height:46px;border-radius:14px;flex:0 0 auto;cursor:pointer;border:2px solid transparent;background:rgba(255,255,255,.07);transition:transform .15s}
+  .cd canvas{width:100%;height:100%;display:block}
+  .cd.on{border-color:#ffd27a;background:rgba(255,210,122,.16);transform:scale(1.08)}
+  #tools{display:flex;gap:6px}
+  .tool{flex:1;min-width:0;border:0;border-radius:15px;background:rgba(255,255,255,.08);color:#ffe9d2;font:700 .82rem 'Baloo 2',system-ui,sans-serif;
+        padding:4px 2px 3px;display:flex;flex-direction:column;align-items:center;cursor:pointer;transition:background .2s,transform .1s}
+  .tool canvas{width:30px;height:30px}
+  .tool:active{transform:scale(.94)}
+  .tool.on{background:linear-gradient(180deg,#ff9447,#e0532a);color:#fff;box-shadow:0 4px 12px rgba(224,83,42,.45)}
+  .tool.mini{flex:0 0 50px;font-size:1.35rem;justify-content:center}
+  .tool.mini:disabled{opacity:.35}
+  .big{display:block;width:100%;margin-top:8px;border:0;border-radius:16px;padding:10px;font:800 1.08rem 'Baloo 2',system-ui,sans-serif;color:#fff;cursor:pointer;
+       background:linear-gradient(180deg,#5fd37a,#25913f);box-shadow:0 5px 14px rgba(37,145,63,.45),inset 0 2px 0 rgba(255,255,255,.3);transition:transform .1s}
+  .big:active{transform:scale(.97)}
+  .big[hidden]{display:none}
+  .big.alt{background:linear-gradient(180deg,#ff9447,#e0532a);box-shadow:0 5px 14px rgba(224,83,42,.45),inset 0 2px 0 rgba(255,255,255,.3)}
+  .big.shake{animation:shk .4s}
+  @keyframes shk{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+  .row2{display:flex;gap:8px}
+  .row2[hidden]{display:none}
+  .row2 .big{flex:1}
+  #sheet{position:fixed;inset:0;z-index:5;display:flex;align-items:flex-end;justify-content:center;background:rgba(10,4,2,.55);padding:12px}
+  #sheet[hidden]{display:none}
+  .card{width:100%;max-width:440px;background:#fff8ef;color:#4a2412;border-radius:24px;padding:20px 18px 16px;text-align:center;animation:up .3s cubic-bezier(.2,1.4,.5,1);
+        margin-bottom:env(safe-area-inset-bottom)}
+  @keyframes up{from{transform:translateY(60%);opacity:0}}
+  .card h2{font:800 1.45rem 'Baloo 2',system-ui,sans-serif}
+  .card p{font-family:'Caveat',cursive;font-size:1.4rem;color:#a0522d;margin:2px 0 14px}
+  .card p:empty{display:none}
+  .card h2{margin-bottom:10px}
+  #sh-stars{font-size:3rem;line-height:1;letter-spacing:8px;margin:-4px 0 14px}
+  #sh-stars[hidden]{display:none}
+  #sh-stars span{display:inline-block;color:#e8d8c8}
+  #sh-stars span.on{color:#f5b400;text-shadow:0 3px 0 #c98a00;animation:spop .45s cubic-bezier(.2,1.8,.4,1) backwards}
+  @keyframes spop{from{transform:scale(0) rotate(-40deg)}}
+  .card img{display:block;width:min(60vw,240px);aspect-ratio:1;border-radius:18px;margin:0 auto 14px;box-shadow:0 6px 18px rgba(74,36,18,.35)}
+  .card img[hidden]{display:none}
+  .row{display:flex;gap:10px}
+  .row button{flex:1;border:0;border-radius:14px;padding:11px 6px;font:800 1rem 'Baloo 2',system-ui,sans-serif;cursor:pointer}
+  .row button[hidden]{display:none}
+  #sh-no{background:#f1e2d2;color:#7a3e1c}
+  #sh-yes{background:linear-gradient(180deg,#ff9447,#e0532a);color:#fff}
+  #banner{position:fixed;left:0;right:0;top:34%;z-index:4;text-align:center;pointer-events:none;font:800 clamp(1.9rem,8.5vw,2.7rem) 'Baloo 2',system-ui,sans-serif;
+          color:#fff;text-shadow:0 3px 0 #e0532a,0 6px 18px rgba(0,0,0,.5)}
+  #banner[hidden]{display:none}
+  #banner.out{opacity:0;transition:opacity .5s}
+  #banner span{display:inline-block;animation:bpop .6s cubic-bezier(.2,1.6,.4,1)}
+  #banner small{display:block;font:700 1.5rem 'Caveat',cursive;text-shadow:0 2px 8px rgba(0,0,0,.6);color:#ffe3c2}
+  @keyframes bpop{from{transform:scale(.2) rotate(-10deg);opacity:0}}
+  #toast{position:fixed;left:50%;top:44%;z-index:4;transform:translate(-50%,-50%) scale(.8);opacity:0;pointer-events:none;background:rgba(40,20,12,.88);
+         padding:9px 16px;border-radius:16px;font:700 1.05rem 'Baloo 2',system-ui,sans-serif;color:#ffe9d2;transition:opacity .2s,transform .2s;white-space:nowrap}
+  #toast.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+</style>
+</head>
+<body>
+<canvas id="cv" aria-label="Cocina para hornear y decorar una galleta con el dedo"></canvas>
+<header>
+  <h1 id="title">Estira la masa</h1>
+  <div id="steps"><i></i><i></i><i></i><i></i></div>
+</header>
+<button id="mute" aria-label="Silenciar sonidos">🔊</button>
+<button id="mirror" aria-label="Modo espejo">🪞</button>
+<div id="panel">
+  <section class="st" id="p-masa">
+    <div class="bar"><i id="masa-bar"></i></div>
+  </section>
+  <section class="st" id="p-molde">
+    <div id="cutters"></div>
+  </section>
+  <section class="st" id="p-horno">
+    <div class="ovm" id="ovm"><div class="zone"><span>⭐</span></div><i id="needle"></i></div>
+    <button class="big alt" id="takeout">¡Sacar!</button>
+  </section>
+  <section class="st" id="p-deco">
+    <div id="opts"></div>
+    <div id="tools">
+      <button class="tool on" data-t="ice"><canvas width="60" height="60"></canvas>Glaseado</button>
+      <button class="tool" data-t="candy"><canvas width="60" height="60"></canvas>Dulces</button>
+      <button class="tool" data-t="spr"><canvas width="60" height="60"></canvas>Chispas</button>
+      <button class="tool mini" id="undo" aria-label="Deshacer">↶</button>
+      <button class="tool mini" id="trash" aria-label="Borrar todo">🗑️</button>
+    </div>
+    <button class="big" id="done">¡Lista!</button>
+    <div class="row2" id="after" hidden><button class="big alt" id="save">Guardar</button><button class="big" id="again">Otra</button></div>
+  </section>
+</div>
+<div id="sheet" hidden><div class="card"><h2 id="sh-t"></h2><div id="sh-stars" hidden></div><p id="sh-p"></p><img id="sh-img" alt="Así se ve tu galleta" hidden><div class="row"><button id="sh-no"></button><button id="sh-yes"></button></div></div></div>
+<div id="banner" hidden><span>¡Enviada!</span></div>
+<div id="call"></div>
+<div id="toast"></div>
+
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const cv = $('cv'), ctx = cv.getContext('2d');
+const QS = new URLSearchParams(location.search);
+const TOPIC = QS.get('topic') || 'nita-1111-7041b4ef1a14';     // ?topic=... solo para pruebas
+const S = 1200, H2 = 600;                                        // lado lógico de la escena y media resolución
+const rnd = (a = 0, b = 1) => a + Math.random() * (b - a);
+const pick = a => a[Math.random() * a.length | 0];
+const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const mix = (h, t, k) => { const a = rgb(h), b = rgb(t); return `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * k)).join(',')})`; };
+const now = () => performance.now();
+const seeded = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k, ease = x => 1 - Math.pow(1 - x, 3);
+const DEMO = !!QS.get('demo'), KEY = 'galleta17b';
+
+/* ================= los 5 moldes (todos simétricos, para el modo espejo) ================= */
+const SHAPES = {
+  hombre: { name: 'Hombrecito', full: 'galleta de hombrecito de jengibre' },
+  estrella: { name: 'Estrella', full: 'galleta de estrella' },
+  arbol: { name: 'Arbolito', full: 'galleta de arbolito' },
+  corazon: { name: 'Corazón', full: 'galleta de corazón' },
+  muneco: { name: 'Muñeco', full: 'galleta de muñeco de nieve' }
+};
+function drawShape(g, k) {
+  const line = (x1, y1, x2, y2, w) => { g.lineWidth = w; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); };
+  const circ = (x, y, r) => { g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill(); };
+  const poly = (p, w) => { g.beginPath(); for (let i = 0; i < p.length; i += 2) g.lineTo(p[i], p[i + 1]); g.closePath(); g.fill(); if (w) { g.lineWidth = w; g.stroke(); } };
+  g.lineCap = g.lineJoin = 'round';
+  if (k === 'estrella') {
+    const p = []; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 268 : 560; p.push(600 + Math.cos(a) * r, 650 + Math.sin(a) * r); }
+    poly(p, 30);
+  } else if (k === 'arbol') {
+    poly([600, 80, 850, 430, 350, 430], 40);
+    poly([480, 320, 720, 320, 1000, 700, 200, 700], 40);
+    poly([410, 580, 790, 580, 1130, 960, 70, 960], 40);
+    poly([515, 930, 685, 930, 685, 1110, 515, 1110], 40);
+  } else if (k === 'corazon') {
+    g.beginPath(); g.moveTo(600, 1090); g.bezierCurveTo(-200, 520, 220, 0, 600, 330); g.bezierCurveTo(980, 0, 1400, 520, 600, 1090); g.fill();
+  } else if (k === 'muneco') {
+    circ(600, 800, 305); circ(600, 372, 205);
+    line(400, 178, 800, 178, 64);
+    poly([478, 40, 722, 40, 722, 178, 478, 178], 36);
+  } else {
+    circ(600, 268, 178);
+    g.beginPath(); g.ellipse(600, 640, 210, 238, 0, 0, Math.PI * 2); g.fill();
+    line(600, 500, 262, 590, 190); line(600, 500, 938, 590, 190);
+    line(522, 790, 400, 1060, 210); line(678, 790, 800, 1060, 210);
+  }
+}
+const maskC = mk(S, S), invC = mk(S, S), cookieC = mk(S, S), shadowC = mk(S, S);
+const cutterC = mk(H2, H2), cutterShC = mk(H2, H2), doughC = mk(H2, H2), excessC = mk(H2, H2);
+const T = { raw: mk(H2, H2), gold: mk(H2, H2), dark: mk(H2, H2) };   // galleta cruda, dorada y quemada para el horno
+const maskA = new Uint8Array(S * S);
+let shape = null;
+function buildShape(k) {                                     // silueta suave (desenfoque + umbral), sombra y molde metálico
+  shape = k;
+  const raw = mk(S, S), g = raw.getContext('2d');
+  g.fillStyle = g.strokeStyle = '#fff'; drawShape(g, k);
+  const b = mk(S, S), bg = b.getContext('2d');
+  bg.shadowColor = '#fff'; bg.shadowBlur = 44; bg.shadowOffsetX = S * 2; bg.drawImage(raw, -S * 2, 0);
+  const id = bg.getImageData(0, 0, S, S), d = id.data;
+  for (let i = 0; i < S * S; i++) {
+    const a = Math.max(0, Math.min(255, (d[i * 4 + 3] - 108) * 6.4));
+    d[i * 4] = d[i * 4 + 1] = d[i * 4 + 2] = 255; d[i * 4 + 3] = a; maskA[i] = a;
+  }
+  maskC.getContext('2d').putImageData(id, 0, 0);
+  const iv = invC.getContext('2d');
+  iv.globalCompositeOperation = 'source-over'; iv.clearRect(0, 0, S, S); iv.fillStyle = '#000'; iv.fillRect(0, 0, S, S);
+  iv.globalCompositeOperation = 'destination-out'; iv.drawImage(maskC, 0, 0); iv.globalCompositeOperation = 'source-over';
+  const shg = shadowC.getContext('2d');
+  shg.clearRect(0, 0, S, S); shg.save(); shg.shadowColor = 'rgba(30,12,4,.6)'; shg.shadowBlur = 36; shg.shadowOffsetX = S * 2; shg.drawImage(maskC, -S * 2, 0); shg.restore();
+  const cg2 = cutterC.getContext('2d'), sh2 = cutterShC.getContext('2d');
+  cg2.clearRect(0, 0, H2, H2);
+  for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2; cg2.drawImage(maskC, Math.cos(a) * 12, Math.sin(a) * 12, H2, H2); }
+  cg2.globalCompositeOperation = 'destination-out'; cg2.drawImage(maskC, 0, 0, H2, H2);
+  sh2.clearRect(0, 0, H2, H2); sh2.drawImage(cutterC, 0, 0); sh2.globalCompositeOperation = 'source-in'; sh2.fillStyle = '#000'; sh2.fillRect(0, 0, H2, H2); sh2.globalCompositeOperation = 'source-over';
+  cg2.globalCompositeOperation = 'source-in';
+  const mg = cg2.createLinearGradient(0, 0, H2, H2);
+  mg.addColorStop(0, '#f7f9fb'); mg.addColorStop(0.35, '#a9b2bd'); mg.addColorStop(0.6, '#eef1f4'); mg.addColorStop(1, '#848e9a');
+  cg2.fillStyle = mg; cg2.fillRect(0, 0, H2, H2); cg2.globalCompositeOperation = 'source-over';
+  buildCookie(T.raw, 0);
+}
+function innerShadow(g, sc, color, blur, ox, oy) {          // sombra interior: tostado de la orilla y relieve
+  const w = g.canvas.width;
+  g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-atop';
+  g.shadowColor = color; g.shadowBlur = blur * sc; g.shadowOffsetX = w * 2 + ox * sc; g.shadowOffsetY = oy * sc;
+  g.drawImage(invC, -w * 2, 0, w, w); g.restore();
+}
+const BAKE = [[0, '#e3b27c', '#d9a46d', '#c98f58', 0.25], [0.65, '#dc9a5e', '#c47c40', '#a35e2b', 0.75], [1, '#94532a', '#74391a', '#4c230d', 0.95]];
+function bakeLook(b) {
+  const i = b < 0.65 ? 0 : 1, A = BAKE[i], B = BAKE[i + 1], k = (b - A[0]) / (B[0] - A[0]);
+  return [mix(A[1], B[1], k), mix(A[2], B[2], k), mix(A[3], B[3], k), lerp(A[4], B[4], k)];
+}
+function buildCookie(cnv, b) {                               // galleta horneada al punto b: 0 cruda · 0.65 dorada · 1 quemada
+  const g = cnv.getContext('2d'), sc = cnv.width / S, R = seeded(9001), r = (a, c) => a + R() * (c - a);
+  const [c0, c1, c2, edge] = bakeLook(clamp(b, 0, 1));
+  g.save(); g.setTransform(sc, 0, 0, sc, 0, 0); g.clearRect(0, 0, S, S);
+  const gr = g.createRadialGradient(560, 520, 60, 600, 640, 660);
+  gr.addColorStop(0, c0); gr.addColorStop(0.55, c1); gr.addColorStop(1, c2);
+  g.fillStyle = gr; g.fillRect(0, 0, S, S);
+  for (let i = 0; i < 240; i++) {
+    const x = r(0, S), y = r(0, S), rr = r(20, 70), dark = R() < 0.6, rg = g.createRadialGradient(x, y, 0, x, y, rr);
+    rg.addColorStop(0, dark ? `rgba(120,60,20,${(0.03 + 0.1 * b).toFixed(3)})` : 'rgba(245,200,140,.10)'); rg.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = rg; g.fillRect(x - rr, y - rr, rr * 2, rr * 2);
+  }
+  for (let i = 0; i < 4200; i++) {
+    g.fillStyle = R() < 0.55 ? `rgba(105,50,16,${r(0.15, 0.4).toFixed(2)})` : `rgba(245,200,140,${r(0.12, 0.3).toFixed(2)})`;
+    g.beginPath(); g.arc(r(0, S), r(0, S), r(0.8, 2.6), 0, Math.PI * 2); g.fill();
+  }
+  g.globalCompositeOperation = 'destination-in'; g.drawImage(maskC, 0, 0); g.restore();
+  innerShadow(g, sc, `rgba(95,42,12,${edge.toFixed(2)})`, 70, 0, 0);
+  innerShadow(g, sc, 'rgba(255,225,180,.55)', 22, 10, 12);
+  innerShadow(g, sc, 'rgba(70,28,6,.55)', 22, -10, -12);
+}
+const onCookie = p => { const x = p.x | 0, y = p.y | 0; return x >= 0 && y >= 0 && x < S && y < S && maskA[y * S + x] > 128; };
+
+/* ================= masa ================= */
+(function buildDough() {
+  const g = doughC.getContext('2d'), R = seeded(77), r = (a, c) => a + R() * (c - a);
+  g.scale(0.5, 0.5);
+  const gr = g.createRadialGradient(560, 520, 80, 600, 620, 760); gr.addColorStop(0, '#e6b882'); gr.addColorStop(1, '#c98f58');
+  g.fillStyle = gr; g.fillRect(0, 0, S, S);
+  for (let i = 0; i < 1800; i++) {
+    g.fillStyle = R() < 0.6 ? `rgba(110,55,20,${r(0.12, 0.3).toFixed(2)})` : `rgba(255,245,230,${r(0.15, 0.45).toFixed(2)})`;
+    g.beginPath(); g.arc(r(0, S), r(0, S), r(1, 3.4), 0, Math.PI * 2); g.fill();
+  }
+  for (let i = 0; i < 26; i++) {                               // harina
+    const x = r(0, S), y = r(0, S), rr = r(60, 160), rg = g.createRadialGradient(x, y, 0, x, y, rr);
+    rg.addColorStop(0, 'rgba(255,250,240,.22)'); rg.addColorStop(1, 'rgba(255,250,240,0)'); g.fillStyle = rg; g.fillRect(x - rr, y - rr, rr * 2, rr * 2);
+  }
+})();
+function doughPath(g, e, b) {                                // de bola (círculo) a lámina (cuadrado redondeado e irregular)
+  const n = 2 + 1.8 * e, rx = 250 + 345 * e, ry = 250 + 335 * e, cy = 610 - 5 * e;
+  const sc = b ? 1 + 0.05 * b.z : 1, s2 = 2 * Math.pow(0.55 * rx, 2);   // b: aplastón (z) y estirón (dx, dy) desde el punto agarrado
+  g.beginPath();
+  for (let i = 0; i <= 72; i++) {
+    const t = i / 72 * Math.PI * 2, c = Math.cos(t), s = Math.sin(t);
+    const w = 1 + e * (0.018 * Math.sin(3 * t + 1) + 0.014 * Math.sin(7 * t + 2) + 0.008 * Math.sin(13 * t));
+    let x = 600 + Math.sign(c) * Math.pow(Math.abs(c), 2 / n) * rx * w * sc, y = cy + Math.sign(s) * Math.pow(Math.abs(s), 2 / n) * ry * w * sc;
+    if (b) { const k = 0.3 + 0.7 * Math.exp(-(Math.pow(x - b.px, 2) + Math.pow(y - b.py, 2)) / s2); x += b.dx * k; y += b.dy * k; }   // lo agarrado sigue al dedo; el resto, menos
+    i ? g.lineTo(x, y) : g.moveTo(x, y);
+  }
+  g.closePath();
+}
+function drawDough(e, b) {
+  ctx.fillStyle = 'rgba(30,12,4,.16)';
+  ctx.save(); ctx.translate(20, 34); doughPath(ctx, e, b); ctx.fill(); ctx.restore();
+  ctx.save(); ctx.translate(8, 16); doughPath(ctx, e, b); ctx.fill(); ctx.restore();
+  ctx.save(); doughPath(ctx, e, b); ctx.clip();
+  if (b) ctx.drawImage(doughC, -50 + b.dx * 0.5, -50 + b.dy * 0.5, S + 100, S + 100); else ctx.drawImage(doughC, 0, 0, S, S);
+  const k = 1 - e, R0 = 250 + 345 * e;
+  if (k > 0.01) {                                             // bola: brillo esférico
+    const hl = ctx.createRadialGradient(600 - R0 * 0.35, 610 - R0 * 0.4, 0, 600 - R0 * 0.35, 610 - R0 * 0.4, R0 * 0.9);
+    hl.addColorStop(0, `rgba(255,240,215,${(0.5 * k).toFixed(3)})`); hl.addColorStop(1, 'rgba(255,240,215,0)');
+    ctx.fillStyle = hl; ctx.fillRect(0, 0, S, S);
+  }
+  const sh = ctx.createRadialGradient(600, 610, R0 * 0.45, 600, 610, R0 * 1.1);
+  sh.addColorStop(0, 'rgba(70,30,8,0)'); sh.addColorStop(1, `rgba(70,30,8,${(0.55 * k + 0.12).toFixed(3)})`);
+  ctx.fillStyle = sh; ctx.fillRect(0, 0, S, S);
+  if (b && b.z > 0.02) {                                      // hundido del dedo
+    const fx = b.px + b.dx, fy = b.py + b.dy, r = R0 * 0.4, z = Math.min(1, b.z);
+    const dg = ctx.createRadialGradient(fx, fy, 0, fx, fy, r);
+    dg.addColorStop(0, `rgba(80,34,8,${(0.3 * z).toFixed(3)})`); dg.addColorStop(0.55, 'rgba(80,34,8,0)');
+    dg.addColorStop(0.75, `rgba(255,236,210,${(0.22 * z).toFixed(3)})`); dg.addColorStop(1, 'rgba(255,236,210,0)');
+    ctx.fillStyle = dg; ctx.fillRect(fx - r, fy - r, r * 2, r * 2);
+  }
+  ctx.restore();
+}
+function rr(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+function puff(x, y, n) {
+  for (let i = 0; i < n; i++) { const life = rnd(0.4, 0.8); puffs.push({ x: x + rnd(-30, 30), y: y + rnd(-10, 10), vx: rnd(-90, 90), vy: rnd(-150, -40), r: rnd(12, 30), life, max: life }); }
+}
+
+/* ================= decoraciones ================= */
+const SIZES = [[11, 'fina'], [19, 'normal'], [30, 'gruesa']];
+const ICE = ['#fffaf2', '#e0283a', '#2fa84f', '#ff8fb8', '#f5c542', '#4f9dff'];
+const SPRM = { arcoiris: ['#ff4d6d', '#ffd166', '#06d6a0', '#4cc9f0', '#c77dff', '#ffffff'], navidad: ['#e0283a', '#2fa84f', '#ffffff'], rosita: ['#ff8fb8', '#ffc2d9', '#ffffff', '#e0569e'] };
+const CANDY = {
+  confite: { cols: ['#e0283a', '#2fa84f', '#f5c542', '#4f9dff', '#ffffff', '#ff8fb8'] },
+  gomita: { cols: ['#e0283a', '#2fa84f'] },
+  corazon: { cols: ['#e0283a', '#ff5c8a'] },
+  baston: { cols: ['#e0283a'] },
+  estrella: { cols: ['#f5c542'] },
+  perla: { cols: ['#d9dde3'] }
+};
+function strokePath(g, pts) {
+  g.beginPath(); g.moveTo(pts[0], pts[1]);
+  if (pts.length === 2) { g.lineTo(pts[0] + 0.1, pts[1]); return; }
+  for (let i = 2; i < pts.length - 2; i += 2) g.quadraticCurveTo(pts[i], pts[i + 1], (pts[i] + pts[i + 2]) / 2, (pts[i + 1] + pts[i + 3]) / 2);
+  g.lineTo(pts[pts.length - 2], pts[pts.length - 1]);
+}
+function drawIce(g, a) {                                   // glaseado con volumen: sombra, tubo y brillo (y su gemelo en modo espejo)
+  const P = a.m ? [a.pts, a.pts.map((v, i) => i % 2 ? v : S - v)] : [a.pts];
+  const layer = (style, w, dx = 0, dy = 0) => { g.save(); g.translate(dx, dy); g.strokeStyle = style; g.lineWidth = w; for (const p of P) { strokePath(g, p); g.stroke(); } g.restore(); };
+  g.lineCap = g.lineJoin = 'round';
+  layer('rgba(60,24,6,.38)', a.w, 3, 6);
+  layer(mix(a.col, '#000000', 0.2), a.w);
+  layer(a.col, a.w * 0.66);
+  layer('rgba(255,255,255,.6)', a.w * 0.26, -a.w * 0.13, -a.w * 0.17);
+}
+function capsule(g, x, y, l, w) { const r = w / 2; g.beginPath(); g.arc(x - l / 2 + r, y, r, Math.PI / 2, Math.PI * 1.5); g.arc(x + l / 2 - r, y, r, -Math.PI / 2, Math.PI / 2); g.closePath(); }
+function drawSpr(g, p, k) {
+  g.save(); g.translate(p.x, p.y); g.rotate(p.a); g.scale(k, k);
+  g.fillStyle = 'rgba(60,24,6,.3)'; capsule(g, 1.5, 2.5, p.l, 6); g.fill();
+  g.fillStyle = p.c; capsule(g, 0, 0, p.l, 6); g.fill();
+  g.fillStyle = 'rgba(255,255,255,.5)'; capsule(g, -0.5, -1.3, p.l * 0.65, 2); g.fill();
+  g.restore();
+}
+function heartPath(g, s) {
+  g.beginPath(); g.moveTo(0, s * 0.95);
+  g.bezierCurveTo(-s * 1.5, -s * 0.05, -s * 0.75, -s * 1.15, 0, -s * 0.45);
+  g.bezierCurveTo(s * 0.75, -s * 1.15, s * 1.5, -s * 0.05, 0, s * 0.95); g.closePath();
+}
+function starPath(g, R, r) {
+  g.beginPath();
+  for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr2 = i % 2 ? r : R; g.lineTo(Math.cos(a) * rr2, Math.sin(a) * rr2); }
+  g.closePath();
+}
+function gloss(g, col, x, y, r0, r1) {
+  const gr = g.createRadialGradient(x, y, r0, 0, 0, r1);
+  gr.addColorStop(0, mix(col, '#ffffff', 0.55)); gr.addColorStop(0.55, col); gr.addColorStop(1, mix(col, '#000000', 0.35)); return gr;
+}
+function drawCandy(g, c, k) {
+  if (k <= 0) return;
+  g.save(); g.translate(c.x, c.y); g.rotate(c.a); g.scale(c.s * k, c.s * k);
+  const sh = (w, h, oy) => { g.fillStyle = 'rgba(50,20,5,.35)'; g.beginPath(); g.ellipse(4, oy, w, h, 0, 0, Math.PI * 2); g.fill(); };
+  const col = c.col;
+  if (c.k === 'confite') {
+    sh(26, 22, 6);
+    g.fillStyle = gloss(g, col, -8, -9, 2, 26); g.beginPath(); g.arc(0, 0, 25, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = mix(col, '#000000', 0.3); g.lineWidth = 2; g.stroke();
+    g.fillStyle = 'rgba(255,255,255,.7)'; g.beginPath(); g.ellipse(-8, -10, 8, 4.5, -0.6, 0, Math.PI * 2); g.fill();
+  } else if (c.k === 'gomita') {
+    sh(30, 12, 22);
+    g.fillStyle = gloss(g, col, -10, -14, 3, 40);
+    g.beginPath(); g.moveTo(-30, 18); g.bezierCurveTo(-34, -34, 34, -34, 30, 18); g.quadraticCurveTo(0, 27, -30, 18); g.fill();
+    const r = seeded(c.seed); g.fillStyle = 'rgba(255,255,255,.8)';
+    for (let i = 0; i < 18; i++) { const x = (r() - 0.5) * 50, y = -18 + r() * 34; g.fillRect(x, y, 2.6, 2.6); }
+  } else if (c.k === 'corazon') {
+    g.save(); g.translate(4, 6); heartPath(g, 26); g.fillStyle = 'rgba(50,20,5,.35)'; g.fill(); g.restore();
+    heartPath(g, 26); g.fillStyle = gloss(g, col, -10, -10, 2, 34); g.fill();
+    g.fillStyle = 'rgba(255,255,255,.65)'; g.beginPath(); g.ellipse(-11, -9, 6, 3.5, -0.7, 0, Math.PI * 2); g.fill();
+  } else if (c.k === 'baston') {
+    const path = () => { g.beginPath(); g.moveTo(7, 34); g.lineTo(7, -10); g.arc(-7, -10, 14, 0, Math.PI, true); };
+    g.lineCap = 'round';
+    g.save(); g.translate(3, 5); path(); g.strokeStyle = 'rgba(50,20,5,.35)'; g.lineWidth = 13; g.stroke(); g.restore();
+    path(); g.strokeStyle = '#fbf7f2'; g.lineWidth = 12; g.stroke();
+    g.lineCap = 'butt'; g.setLineDash([7, 7]); path(); g.strokeStyle = col; g.stroke(); g.setLineDash([]);
+    g.lineCap = 'round'; g.save(); g.translate(-2.5, -1); path(); g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 3; g.stroke(); g.restore();
+  } else if (c.k === 'estrella') {
+    g.save(); g.translate(4, 6); starPath(g, 30, 13); g.fillStyle = 'rgba(50,20,5,.35)'; g.fill(); g.restore();
+    starPath(g, 30, 13); g.fillStyle = gloss(g, col, -8, -10, 2, 32); g.fill();
+    g.strokeStyle = '#c9931a'; g.lineWidth = 2; g.stroke();
+    g.fillStyle = 'rgba(255,255,255,.7)'; g.beginPath(); g.ellipse(-6, -9, 5, 3, -0.6, 0, Math.PI * 2); g.fill();
+  } else {
+    sh(11, 9, 4);
+    const gr = g.createRadialGradient(-4, -4, 1, 0, 0, 12);
+    gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.45, '#d5d9df'); gr.addColorStop(1, '#7d838d');
+    g.fillStyle = gr; g.beginPath(); g.arc(0, 0, 11, 0, Math.PI * 2); g.fill();
+  }
+  g.restore();
+}
+function drawCandyM(g, c, k) { drawCandy(g, c, k); if (c.m) drawCandy(g, Object.assign({}, c, { x: S - c.x, a: -c.a }), k); }   // modo espejo: su gemelo
+
+/* ================= sonidos (generados, sin archivos) ================= */
+let AC = null, muted = false;
+function audioOn() { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (_) {} } if (AC && AC.state !== 'running') AC.resume(); }
+function tone(f0, f1, dur, type, vol, delay = 0) {
+  if (!AC || muted) return;
+  const t = AC.currentTime + delay, o = AC.createOscillator(), g = AC.createGain();
+  o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + dur + 0.05);
+}
+function hiss(dur, vol, f0, f1) {
+  if (!AC || muted) return;
+  const t = AC.currentTime, n = Math.ceil(AC.sampleRate * dur), buf = AC.createBuffer(1, n, AC.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+  const src = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain();
+  src.buffer = buf; f.type = 'bandpass'; f.Q.value = 1.2; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + dur);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + dur * 0.3); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  src.connect(f); f.connect(g); g.connect(AC.destination); src.start(t);
+}
+let lastTick = 0, noiseB = null, sq = null;
+function squeezeStart(base = 600) {                         // ruido continuo: manga de glaseado o rodillo
+  if (!AC || muted) return;
+  if (!noiseB) { noiseB = AC.createBuffer(1, AC.sampleRate, AC.sampleRate); const d = noiseB.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+  const src = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain();
+  src.buffer = noiseB; src.loop = true; f.type = 'bandpass'; f.Q.value = 0.9; f.frequency.value = base; g.gain.value = 0.0001;
+  src.connect(f); f.connect(g); g.connect(AC.destination); src.start(); sq = { src, f, g, base, last: now(), idle: true };
+}
+function squeezeVel(v) {                                    // más rápido = más fuerte y más agudo
+  if (!sq) return;
+  const t = AC.currentTime; sq.last = now(); sq.idle = false;
+  sq.g.gain.setTargetAtTime(Math.min(0.07, 0.01 + v * 0.035), t, 0.02);
+  sq.f.frequency.setTargetAtTime(sq.base * (0.75 + Math.min(1.8, v * 0.8)), t, 0.04);
+}
+function squeezeStop() { if (!sq) return; const t = AC.currentTime; sq.g.gain.setTargetAtTime(0.0001, t, 0.03); sq.src.stop(t + 0.2); sq = null; }
+const sfx = {
+  pop: () => { tone(760, 240, 0.14, 'sine', 0.3); tone(1500, 900, 0.05, 'triangle', 0.06); },
+  tick: () => { const t = now(); if (t - lastTick < 55) return; lastTick = t; tone(rnd(2300, 3300), 1600, 0.03, 'triangle', 0.035); },
+  undo: () => tone(540, 300, 0.12, 'triangle', 0.12),
+  nope: () => tone(230, 170, 0.12, 'square', 0.035),
+  ding: () => { tone(1568, 1566, 1.3, 'sine', 0.16); tone(3136, 3130, 0.6, 'sine', 0.04); },
+  whoosh: () => hiss(0.55, 0.12, 350, 3200),
+  yay: () => [1046, 1318, 1568, 2093].forEach((f, i) => tone(f, f * 1.001, 0.28, 'triangle', 0.12, i * 0.085)),
+  thud: () => tone(220, 90, 0.18, 'sine', 0.25),
+  chomp: () => { tone(170, 70, 0.14, 'square', 0.07); hiss(0.14, 0.09, 2200, 500); },
+  tock: () => tone(1700, 1500, 0.035, 'square', 0.025),
+  chime: () => { tone(1318, 1317, 0.25, 'triangle', 0.12); tone(1760, 1759, 0.35, 'triangle', 0.1, 0.12); }
+};
+const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (_) {} };
+
+/* ================= estado ================= */
+const iceC = mk(S, S), liveC = mk(S, S), sprC = mk(S, S), candyC = mk(S, S), shineC = mk(S, S), bgC = mk(1, 1);
+const ig = iceC.getContext('2d'), lg = liveC.getContext('2d'), sg = sprC.getContext('2d'), cg = candyC.getContext('2d');
+let acts = [], cur = null, curId = null, liveSpr = [], lastSp = null, sprAcc = 0, drag = null, liveDirty = false, lastMT = 0, lastBlob = null, canSave = false;
+let tool = 'ice', iceCol = ICE[0], iceW = 19, candyKind = 'confite', sprMix = 'arcoiris', mirror = false, busy = false, touched = false;
+let introT = now(), jellyT = -1e9, jellyAmp = 0, danceT = 0, shineT = 0, confetti = [], puffs = [];
+let stage = '', stageT = 0, prog = 0, masaDone = false, masaTouched = false, lastRT = 0;
+const blob = { on: false, px: 600, py: 610, dx: 0, dy: 0, vx: 0, vy: 0, z: 0, vz: 0, fx: 0, fy: 0, t: 0 };   // masa blandita: punto agarrado, estirón y aplastón con resorte
+let cutT = 0, hoverT = 0, bake = 0, baking = false, inZone = 0, lastTk = -1, stars = 3, bakeT0 = 0, hiddenAt = 0;
+const bakeNow = () => clamp((now() - bakeT0) / 7000, 0, 1);   // 7 s de crudita a quemada, con reloj real
+const clip = g => { g.save(); g.globalCompositeOperation = 'destination-in'; g.drawImage(maskC, 0, 0); g.restore(); };
+function redrawAll() {
+  ig.clearRect(0, 0, S, S); sg.clearRect(0, 0, S, S);
+  for (const a of acts) { if (a.t === 'ice') drawIce(ig, a); else if (a.t === 'spr') a.items.forEach(p => drawSpr(sg, p, 1)); }
+  clip(ig); bakeCandies();
+}
+function bakeCandies() {                                    // dulces quietos van a su propia capa: no se redibujan en cada cuadro
+  cg.clearRect(0, 0, S, S); const t = now();
+  for (const a of acts) if (a.t === 'candy') { a.baked = !(drag && drag.c === a) && t - a.born >= 380; if (a.baked) drawCandyM(cg, a, 1); }
+}
+function drawLive() { lg.clearRect(0, 0, S, S); drawIce(lg, cur); clip(lg); }
+
+let W, H, dpr, Q, QX, QY;
+function layout() {
+  W = innerWidth; H = innerHeight; dpr = Math.min(window.devicePixelRatio || 1, 2);
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  const top = document.querySelector('header').getBoundingClientRect().bottom + 4, bot = $('panel').getBoundingClientRect().top - 6;
+  Q = Math.max(200, Math.min(W * 0.97, bot - top)); QX = (W - Q) / 2; QY = top + (bot - top - Q) / 2;
+  buildBG();
+}
+function buildBG() {                                         // mesa de madera, luces navideñas, harina o plato según la etapa
+  const sr = seeded(4242), rnd = (a = 0, b = 1) => a + sr() * (b - a), pick = a => a[sr() * a.length | 0];   // fijo: no salta al girar
+  bgC.width = cv.width; bgC.height = cv.height;
+  const g = bgC.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#26120a'); gr.addColorStop(1, '#43220f');
+  g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  for (let i = 0; i < 80; i++) {
+    const y = rnd(0, H), amp = rnd(2, 7), f = rnd(0.004, 0.012), ph = rnd(0, 6);
+    g.strokeStyle = sr() < 0.5 ? `rgba(255,190,130,${rnd(0.025, 0.07).toFixed(3)})` : `rgba(15,6,2,${rnd(0.05, 0.12).toFixed(3)})`;
+    g.lineWidth = rnd(1, 4); g.beginPath();
+    for (let x = -10; x <= W + 10; x += 16) g.lineTo(x, y + Math.sin(x * f + ph) * amp);
+    g.stroke();
+  }
+  for (let y = H * 0.22; y < H; y += H * 0.26) { g.fillStyle = 'rgba(0,0,0,.22)'; g.fillRect(0, y, W, 2); }
+  const LC = ['255,200,90', '255,80,80', '110,230,130', '255,240,200', '120,180,255'];
+  for (let i = 0; i < 22; i++) {
+    const x = rnd(0, W), y = rnd(-10, H * 0.3), r = rnd(12, 42), c = pick(LC), rg = g.createRadialGradient(x, y, 0, x, y, r);
+    rg.addColorStop(0, `rgba(${c},.4)`); rg.addColorStop(0.6, `rgba(${c},.15)`); rg.addColorStop(1, `rgba(${c},0)`);
+    g.fillStyle = rg; g.fillRect(x - r, y - r, r * 2, r * 2);
+  }
+  const vg = g.createRadialGradient(W / 2, H * 0.55, Math.min(W, H) * 0.3, W / 2, H * 0.55, Math.max(W, H) * 0.8);
+  vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.55)'); g.fillStyle = vg; g.fillRect(0, 0, W, H);
+  const cx = QX + Q / 2;
+  if (stage === 'deco') {                                    // plato navideño
+    const cy = QY + Q * 0.53, R = Q * 0.51;
+    g.save(); g.shadowColor = 'rgba(0,0,0,.55)'; g.shadowBlur = 30 * dpr; g.shadowOffsetY = 14 * dpr;
+    g.fillStyle = '#efe8dd'; g.beginPath(); g.arc(cx, cy, R, 0, Math.PI * 2); g.fill(); g.restore();
+    const pr = g.createRadialGradient(cx - R * 0.2, cy - R * 0.25, R * 0.1, cx, cy, R);
+    pr.addColorStop(0, '#ffffff'); pr.addColorStop(0.75, '#f3eee6'); pr.addColorStop(1, '#d5cbbd');
+    g.fillStyle = pr; g.beginPath(); g.arc(cx, cy, R, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = 'rgba(180,165,145,.6)'; g.lineWidth = 2; g.beginPath(); g.arc(cx, cy, R * 0.8, 0, Math.PI * 2); g.stroke();
+    g.strokeStyle = '#c8202f'; g.lineWidth = Math.max(2, R * 0.022); g.beginPath(); g.arc(cx, cy, R * 0.93, 0, Math.PI * 2); g.stroke();
+    for (let i = 0; i < 28; i++) {
+      const a = i / 28 * Math.PI * 2;
+      g.fillStyle = i % 2 ? '#2a8f47' : '#c8202f';
+      g.beginPath(); g.arc(cx + Math.cos(a) * R * 0.965, cy + Math.sin(a) * R * 0.965, Math.max(1.5, R * 0.012), 0, Math.PI * 2); g.fill();
+    }
+  } else if (stage === 'masa' || stage === 'molde') {        // harina espolvoreada en la mesa
+    const cy = QY + Q / 2;
+    for (let i = 0; i < 46; i++) {
+      const a = rnd(0, 6.28), d = Q * rnd(0.3, 0.62), x = cx + Math.cos(a) * d, y = cy + Math.sin(a) * d * 0.9, r = rnd(8, 34), rg = g.createRadialGradient(x, y, 0, x, y, r);
+      rg.addColorStop(0, 'rgba(255,250,240,.28)'); rg.addColorStop(1, 'rgba(255,250,240,0)'); g.fillStyle = rg; g.fillRect(x - r, y - r, r * 2, r * 2);
+    }
+    for (let i = 0; i < 260; i++) {
+      const a = rnd(0, 6.28), d = Q * Math.sqrt(rnd(0.05, 0.45));
+      g.fillStyle = `rgba(255,250,240,${rnd(0.2, 0.6).toFixed(2)})`; g.fillRect(cx + Math.cos(a) * d, cy + Math.sin(a) * d, rnd(1, 2.6), rnd(1, 2.6));
+    }
+  }
+}
+
+/* ================= interfaz ================= */
+function tinyIcon(cnv, kind) {
+  const g = cnv.getContext('2d'); g.clearRect(0, 0, cnv.width, cnv.height);
+  g.save(); g.scale(cnv.width / 60, cnv.height / 60);
+  if (kind === 'ice') drawIce(g, { col: '#fffaf2', w: 9, pts: [10, 38, 18, 22, 26, 38, 34, 22, 42, 38, 50, 22] });
+  else if (kind === 'candy') { g.translate(30, 30); drawCandy(g, { k: 'confite', x: 0, y: 0, a: 0, s: 0.95, col: '#e0283a' }, 1); }
+  else if (kind === 'spr') [['#ff4d6d', 16, 20, 0.6], ['#ffd166', 38, 16, -0.4], ['#06d6a0', 28, 34, 1.2], ['#4cc9f0', 44, 40, 0.2], ['#c77dff', 14, 44, -0.9]]
+    .forEach(([c, x, y, a]) => drawSpr(g, { x, y, a, c, l: 15 }, 0.9));
+  g.restore();
+}
+document.querySelectorAll('.tool[data-t]').forEach(b => tinyIcon(b.querySelector('canvas'), b.dataset.t));
+function call(t) { const c = $('call'); c.textContent = t; c.classList.remove('on'); void c.offsetWidth; c.classList.add('on'); }   // anuncio grande, como en los juegos
+function renderOpts() {
+  const o = $('opts'); o.innerHTML = '';
+  if (tool === 'ice') {
+    ICE.forEach(c => {
+      const b = document.createElement('button'); b.className = 'sw' + (c === iceCol ? ' on' : ''); b.style.background = c; b.setAttribute('aria-label', 'Color ' + c);
+      b.onclick = () => { iceCol = c; renderOpts(); tone(900, 1200, 0.06, 'sine', 0.06); }; o.append(b);
+    });
+    const z = document.createElement('button'), dot = document.createElement('i'), d = Math.round(4 + iceW * 0.6);   // grosor de la boquilla
+    z.className = 'sw sz'; z.setAttribute('aria-label', 'Grosor del glaseado');
+    dot.style.cssText = `width:${d}px;height:${d}px;background:${iceCol}`; z.append(dot);
+    z.onclick = () => { const i = SIZES.findIndex(s => s[0] === iceW), n = SIZES[(i + 1) % SIZES.length]; iceW = n[0]; renderOpts(); toast('Boquilla ' + n[1]); tone(500 + iceW * 20, 700, 0.07, 'sine', 0.07); };
+    o.append(z);
+  }
+  else if (tool === 'candy') Object.keys(CANDY).forEach(k => {
+    const b = document.createElement('button'); b.className = 'cd' + (k === candyKind ? ' on' : ''); b.setAttribute('aria-label', k);
+    const c = mk(92, 92), g = c.getContext('2d'); g.translate(46, 46);
+    drawCandy(g, { k, x: 0, y: 0, a: k === 'baston' ? 0.3 : 0, s: k === 'perla' ? 1.9 : 1.05, col: CANDY[k].cols[0], seed: 7 }, 1);
+    b.append(c); b.onclick = () => { candyKind = k; renderOpts(); tone(900, 1200, 0.06, 'sine', 0.06); }; o.append(b);
+  });
+  else Object.keys(SPRM).forEach(k => {
+    const b = document.createElement('button'); b.className = 'cd' + (k === sprMix ? ' on' : ''); b.setAttribute('aria-label', 'Chispas ' + k);
+    const c = mk(92, 92), g = c.getContext('2d'), r = seeded(k.length * 999);
+    for (let i = 0; i < 14; i++) drawSpr(g, { x: 14 + r() * 64, y: 14 + r() * 64, a: r() * 3, c: SPRM[k][i % SPRM[k].length], l: 17 }, 1);
+    b.append(c); b.onclick = () => { sprMix = k; renderOpts(); tone(900, 1200, 0.06, 'sine', 0.06); }; o.append(b);
+  });
+}
+document.querySelectorAll('.tool[data-t]').forEach(b => b.addEventListener('click', () => {
+  if (busy) return;
+  tool = b.dataset.t;
+  document.querySelectorAll('.tool[data-t]').forEach(x => x.classList.toggle('on', x === b));
+  renderOpts(); tone(600, 820, 0.07, 'triangle', 0.08);
+}));
+renderOpts();
+Object.keys(SHAPES).forEach(k => {                           // botones de los moldes: silueta de galleta con borde metálico
+  const b = document.createElement('button'); b.className = 'cut'; b.dataset.k = k; b.setAttribute('aria-label', 'Molde ' + SHAPES[k].name);
+  const one = col => { const c = mk(92, 92), g = c.getContext('2d'); g.scale(78 / S, 78 / S); g.translate(90, 90); g.fillStyle = g.strokeStyle = col; drawShape(g, k); return c; };
+  const c = mk(92, 92), g = c.getContext('2d'), silver = one('#dfe4ea'), dough = one('#d79a5c');
+  for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; g.drawImage(silver, Math.cos(a) * 3, Math.sin(a) * 3); }
+  g.drawImage(dough, 0, 0);
+  b.append(c); b.onclick = () => pickShape(k); $('cutters').append(b);
+});
+const updateUndo = () => {
+  $('undo').disabled = $('trash').disabled = !acts.length || busy;
+  if (canSave && !DEMO && stage === 'deco') try { localStorage.setItem(KEY, JSON.stringify({ shape, bake, stars, acts })); } catch (_) {}   // autoguardado
+};
+updateUndo();
+let toastT;
+function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 1400); }
+let sheetClose = () => {}, sheetModal = false;
+function sheet(o) {
+  $('sh-t').textContent = o.title; $('sh-p').textContent = o.text; $('sh-yes').textContent = o.yes;
+  const no = $('sh-no'), im = $('sh-img'), st = $('sh-stars'); no.hidden = !o.no; no.textContent = o.no || '';
+  st.hidden = !o.stars; if (o.stars) st.innerHTML = [0, 1, 2].map(i => `<span class="${i < o.stars ? 'on' : ''}" style="animation-delay:${(0.15 + i * 0.2).toFixed(2)}s">★</span>`).join('');
+  im.hidden = !o.img; if (o.img) im.src = o.img;
+  sheetModal = !!o.modal; $('sheet').hidden = false;
+  sheetClose = () => { $('sheet').hidden = true; if (o.img) { im.removeAttribute('src'); URL.revokeObjectURL(o.img); } };
+  $('sh-yes').onclick = () => { sheetClose(); o.onYes(); };
+  no.onclick = () => { sheetClose(); if (o.onNo) o.onNo(); };
+}
+$('sheet').addEventListener('click', e => { if (e.target.id === 'sheet' && !sheetModal) sheetClose(); });
+['pointerdown', 'pointerup', 'click'].forEach(ev => document.addEventListener(ev, audioOn, true));   // iPhone: el audio se activa al soltar el dedo
+$('mute').onclick = () => { muted = !muted; $('mute').textContent = muted ? '🔇' : '🔊'; };
+$('mirror').onclick = () => {
+  if (busy) return;
+  mirror = !mirror; $('mirror').classList.toggle('on', mirror);
+  toast(mirror ? 'Espejo activado' : 'Espejo apagado'); tone(mirror ? 700 : 900, mirror ? 1100 : 600, 0.1, 'sine', 0.08);
+};
+$('undo').onclick = () => { if (busy || !acts.length) return; acts.pop(); redrawAll(); sfx.undo(); updateUndo(); };
+$('trash').onclick = () => {
+  if (busy || !acts.length) return;
+  sheet({ title: '¿Borrar todo?', text: '', yes: 'Borrar', no: 'Cancelar', onYes: () => { acts = []; redrawAll(); jellyT = now(); jellyAmp = 0.03; sfx.undo(); updateUndo(); } });
+};
+$('done').onclick = async () => {
+  if (busy) return;
+  if (!acts.length) { $('done').classList.remove('shake'); void $('done').offsetWidth; $('done').classList.add('shake'); sfx.nope(); toast('Primero decórala'); return; }
+  busy = true; let blob = null; const btn = $('done'), txt = btn.textContent; btn.textContent = '…';
+  try { blob = await exportImage(); } catch (_) {}
+  busy = false; btn.textContent = txt;
+  if (blob) sheet({ title: '¿Enviar?', text: '', yes: 'Enviar', no: 'Seguir', onYes: () => send(blob), img: URL.createObjectURL(blob) });
+};
+$('again').onclick = () => {                                // otra vuelta completa: masa, molde, horno y decorado
+  acts = []; redrawAll(); busy = false; $('banner').hidden = true; $('after').hidden = true; $('done').hidden = false;
+  document.querySelectorAll('.tool').forEach(b => b.disabled = false);
+  mirror = false; $('mirror').classList.remove('on');
+  goStage('masa'); updateUndo(); sfx.ding();
+};
+$('save').onclick = async () => {                           // su propia copia (en ntfy la foto caduca en unas horas)
+  if (!lastBlob) return;
+  const file = new File([lastBlob], 'galleta-de-nita.jpg', { type: 'image/jpeg' });
+  try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file] }); return; } } catch (err) { if (err.name === 'AbortError') return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name;
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+};
+
+/* ================= etapas: masa → molde → horno → decorar ================= */
+const STAGES = ['masa', 'molde', 'horno', 'deco'];
+const TITLES = { masa: 'Estira la masa', molde: 'Corta tu galleta', horno: 'Al horno', deco: 'Decórala' };
+function goStage(s) {
+  stage = s; stageT = now(); document.body.dataset.stage = s;
+  const h = $('title'); h.textContent = TITLES[s]; h.classList.remove('pop'); void h.offsetWidth; h.classList.add('pop');
+  const n = STAGES.indexOf(s);
+  document.querySelectorAll('#steps i').forEach((el, j) => { el.className = j < n ? 'done' : j === n ? 'on' : ''; });
+  if (s === 'masa') { prog = 0; masaDone = false; masaTouched = false; Object.assign(blob, { on: false, dx: 0, dy: 0, vx: 0, vy: 0, z: 0, vz: 0 }); updMasa(); }
+  if (s === 'molde') { cutT = 0; shape = null; $('cutters').classList.add('pulse'); document.querySelectorAll('.cut').forEach(b => { b.classList.remove('on'); b.disabled = false; }); }
+  if (s === 'horno') {
+    buildCookie(T.gold, 0.65); buildCookie(T.dark, 1);
+    bake = 0; baking = true; bakeT0 = now() + 900; inZone = 0; lastTk = -1; $('needle').style.left = '0%'; $('ovm').classList.remove('hot'); $('takeout').classList.remove('go'); setTimeout(sfx.whoosh, 150);
+  }
+  layout();
+}
+function updMasa() { $('masa-bar').style.width = Math.round(prog * 100) + '%'; }
+function masaDown(e) {
+  if (masaDone || curId !== null) return;
+  const p = toL(e), E = ease(prog), n = 2 + 1.8 * E;
+  if (Math.pow(Math.abs(p.x - 600) / (250 + 345 * E), n) + Math.pow(Math.abs(p.y - 610) / (250 + 335 * E), n) > 1.2) return;   // hay que agarrar la masa
+  curId = e.pointerId; try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+  masaTouched = true; Object.assign(blob, { on: true, px: p.x, py: p.y, fx: p.x, fy: p.y, dx: 0, dy: 0 });
+  lastRT = e.timeStamp; squeezeStart(230); buzz(8);
+}
+function masaMove(e) {
+  if (e.pointerId !== curId || masaDone) return;
+  const p = toL(e), L = (250 + 345 * ease(prog)) * 0.5;
+  const mx = p.x - blob.px, my = p.y - blob.py, m = Math.hypot(mx, my), k = m ? L * Math.tanh(m / L) / m : 0;   // como goma: entre más estira, más cuesta
+  const step = Math.min(120, Math.hypot(p.x - blob.fx, p.y - blob.fy));
+  blob.dx = mx * k; blob.dy = my * k; blob.fx = p.x; blob.fy = p.y;
+  if (step > 0) {
+    prog = Math.min(1, prog + step / 5200);
+    if (Math.random() < 0.15) puff(p.x + rnd(-50, 50), p.y + rnd(-50, 50), 1);
+    squeezeVel(step / Math.max(8, e.timeStamp - lastRT)); lastRT = e.timeStamp;
+    updMasa();
+    if (prog >= 1) finishMasa();
+  }
+}
+function masaUp(e) {
+  if (e.pointerId !== curId) return;
+  curId = null; squeezeStop(); blob.on = false;
+  if (Math.hypot(blob.dx, blob.dy) > 30 && !masaDone) {      // al soltarla rebota: blop
+    tone(330, 150, 0.18, 'sine', 0.22); buzz(12);
+    prog = Math.min(1, prog + 0.03); updMasa(); if (prog >= 1) finishMasa();
+  }
+}
+function finishMasa() {
+  masaDone = true; curId = null; blob.on = false; squeezeStop(); sfx.yay(); buzz([20, 40, 20]); call('¡Lista!');
+  for (let i = 0; i < 14; i++) puff(rnd(150, 1050), rnd(200, 1000), 1);
+  setTimeout(() => goStage('molde'), 1100);
+}
+function pickShape(k) {
+  if (cutT || stage !== 'molde') return;
+  document.querySelectorAll('.cut').forEach(b => b.classList.toggle('on', b.dataset.k === k));
+  $('cutters').classList.remove('pulse'); buildShape(k); hoverT = now();
+  tone(500, 900, 0.09, 'triangle', 0.1);
+}
+function renderExcess() {                                   // la masa que sobra alrededor del molde
+  const g = excessC.getContext('2d');
+  g.save(); g.setTransform(0.5, 0, 0, 0.5, 0, 0); g.clearRect(0, 0, S, S); doughPath(g, 1); g.clip(); g.drawImage(doughC, 0, 0, S, S); g.restore();
+  g.globalCompositeOperation = 'destination-out'; g.drawImage(maskC, 0, 0, H2, H2); g.globalCompositeOperation = 'source-over';
+}
+function moldeDown() {
+  if (cutT) return;
+  if (!shape) { sfx.nope(); const c = $('cutters'); c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake'); return; }
+  cutT = now(); renderExcess();
+  document.querySelectorAll('.cut').forEach(b => b.disabled = true);
+  setTimeout(() => { sfx.chomp(); buzz(30); for (let i = 0; i < 16; i++) { const a = rnd(0, 6.28); puff(600 + Math.cos(a) * 470, 610 + Math.sin(a) * 470, 1); } }, 240);
+  setTimeout(() => goStage('horno'), 1900);
+}
+function rate(b) {
+  if (b < 0.4) return { t: 'Crudita', s: 1 };
+  if (b < 0.55) return { t: 'Clarita', s: 2 };
+  if (b <= 0.75) return { t: '¡Perfecta!', s: 3 };
+  if (b < 0.92) return { t: 'Tostadita', s: 2 };
+  return { t: 'Quemada', s: 1 };
+}
+function takeOut() {
+  if (!baking) return;
+  bake = bakeNow(); baking = false; $('ovm').classList.remove('hot'); $('takeout').classList.remove('go'); sfx.ding(); buzz(20);
+  const r = rate(bake); stars = r.s;
+  if (r.s === 3) { setTimeout(sfx.yay, 250); boom(); }
+  sheet({ title: r.t, text: '', stars: r.s, yes: 'Decorar', no: r.s === 3 ? null : 'Repetir', onYes: toDeco, onNo: retryBake, modal: true });
+}
+function retryBake() { bake = 0; inZone = 0; lastTk = -1; baking = true; stageT = now(); bakeT0 = now() + 900; $('ovm').classList.remove('hot'); $('takeout').classList.remove('go'); setTimeout(sfx.whoosh, 150); }
+function toDeco() {
+  buildCookie(cookieC, bake);
+  acts = []; redrawAll(); touched = false;
+  goStage('deco'); introT = now(); updateUndo();
+}
+$('takeout').onclick = () => { if (stage === 'horno' && now() - stageT > 900) takeOut(); };
+
+/* ================= dedo sobre la galleta ================= */
+const toL = e => ({ x: (e.clientX - QX) / Q * S, y: (e.clientY - QY) / Q * S });
+const sp = v => Math.round(v * 100) / 100;
+function sprinkle(p, n) {
+  for (let i = 0; i < n; i++) {
+    const a = rnd(0, Math.PI * 2), r = 48 * Math.sqrt(Math.random());
+    const c = { x: Math.round(p.x + Math.cos(a) * r), y: Math.round(p.y + Math.sin(a) * r), a: sp(rnd(0, Math.PI)), c: pick(SPRM[sprMix]), l: Math.round(rnd(12, 18)), born: now() };
+    liveSpr.push(c);
+    if (cur.m) liveSpr.push(Object.assign({}, c, { x: S - c.x, a: -c.a }));
+  }
+  sfx.tick();
+}
+function burst(x, y, col) {                                 // chispazo al poner o soltar un dulce
+  const sx = QX + x / S * Q, sy = QY + y / S * Q;
+  for (let i = 0; i < 9; i++) {
+    const a = rnd(0, Math.PI * 2), v = rnd(90, 230);
+    confetti.push({ x: sx, y: sy, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 120, r: rnd(0, 6), vr: rnd(-14, 14), w: rnd(3, 5), h: rnd(4, 7), c: i % 3 ? col : '#ffffff', life: rnd(0.35, 0.6) });
+  }
+}
+function placeCandy(p) {
+  const k = candyKind, c = { t: 'candy', k, x: Math.round(p.x), y: Math.round(p.y), a: sp(k === 'baston' ? rnd(-0.7, 0.7) : rnd(-0.4, 0.4)), s: sp(rnd(0.92, 1.1)), col: pick(CANDY[k].cols), seed: 1 + (Math.random() * 1e6 | 0), m: mirror, born: now() };
+  acts.push(c);
+  jellyT = now(); jellyAmp = 0.022; sfx.pop(); buzz(12); burst(c.x, c.y, c.col); if (c.m) burst(S - c.x, c.y, c.col);
+  updateUndo(); return c;
+}
+function hitCandy(p) {                                      // el dulce de más arriba bajo el dedo (o su gemelo del espejo)
+  for (let i = acts.length - 1; i >= 0; i--) {
+    const a = acts[i]; if (a.t !== 'candy') continue;
+    const r = (a.k === 'perla' ? 28 : 50) * a.s;
+    if (Math.hypot(p.x - a.x, p.y - a.y) < r) return { c: a, twin: false };
+    if (a.m && Math.hypot(p.x - (S - a.x), p.y - a.y) < r) return { c: a, twin: true };
+  }
+  return null;
+}
+const twinP = (d, p) => d.twin ? { x: S - p.x, y: p.y } : p;
+function grab(h, p, e) {
+  curId = e.pointerId; try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+  const q = twinP(h, p);
+  drag = { c: h.c, twin: h.twin, ox: h.c.x - q.x, oy: h.c.y - q.y, x0: p.x, y0: p.y, moved: false };
+  bakeCandies();
+}
+function firstTouch() { touched = true; }
+cv.addEventListener('pointerdown', e => {
+  if (stage === 'masa') return masaDown(e);
+  if (stage === 'molde') return moldeDown(e);
+  if (stage !== 'deco' || busy || curId !== null || now() - introT < 900) return;
+  const p = toL(e);
+  if (tool === 'candy') {
+    firstTouch();
+    const h = hitCandy(p);
+    if (h) { grab(h, p, e); tone(520, 780, 0.06, 'sine', 0.08); buzz(8); }
+    else if (onCookie(p)) grab({ c: placeCandy(p), twin: false }, p, e);
+    else { sfx.nope(); toast('Fuera de la galleta'); }
+    return;
+  }
+  if (p.x < -60 || p.y < -60 || p.x > S + 60 || p.y > S + 60) return;
+  curId = e.pointerId; try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+  firstTouch();
+  if (tool === 'ice') { cur = { t: 'ice', col: iceCol, w: iceW, pts: [Math.round(p.x), Math.round(p.y)], m: mirror }; liveDirty = true; lastMT = e.timeStamp; squeezeStart(600); }
+  else { cur = { t: 'spr', m: mirror }; lastSp = p; sprAcc = 0; sprinkle(p, 5); }
+});
+cv.addEventListener('pointermove', e => {
+  if (stage === 'masa') return masaMove(e);
+  if (stage !== 'deco' || e.pointerId !== curId) return;
+  if (drag) {                                               // arrastrando un dulce: no se sale de la galleta
+    const p = toL(e), q = twinP(drag, p), n = { x: q.x + drag.ox, y: q.y + drag.oy };
+    if (onCookie(n)) { drag.c.x = Math.round(n.x); drag.c.y = Math.round(n.y); }
+    if (Math.hypot(p.x - drag.x0, p.y - drag.y0) > 8) drag.moved = true;
+    return;
+  }
+  if (!cur) return;
+  const evs = (e.getCoalescedEvents && e.getCoalescedEvents()) || [];
+  let dist = 0;
+  for (const ev of evs.length ? evs : [e]) {
+    const p = toL(ev);
+    if (cur.t === 'ice') { const n = cur.pts.length, dx = p.x - cur.pts[n - 2], dy = p.y - cur.pts[n - 1], d2 = dx * dx + dy * dy; if (d2 > 9) { cur.pts.push(Math.round(p.x), Math.round(p.y)); dist += Math.sqrt(d2); } }
+    else { sprAcc += Math.hypot(p.x - lastSp.x, p.y - lastSp.y); lastSp = p; while (sprAcc > 9) { sprAcc -= 9; sprinkle(p, 1); } }
+  }
+  if (cur.t === 'ice') { liveDirty = true; squeezeVel(dist / Math.max(8, e.timeStamp - lastMT)); lastMT = e.timeStamp; }
+});
+function endStroke(e) {
+  if (stage === 'masa') return masaUp(e);
+  if (e.pointerId !== curId) return;
+  curId = null;
+  if (drag) {
+    const d = drag; drag = null; bakeCandies();
+    if (d.moved) { sfx.pop(); buzz(10); jellyT = now(); jellyAmp = 0.018; burst(d.c.x, d.c.y, d.c.col); if (d.c.m) burst(S - d.c.x, d.c.y, d.c.col); }
+    updateUndo(); return;
+  }
+  if (!cur) return;
+  if (cur.t === 'ice') { squeezeStop(); drawIce(ig, cur); clip(ig); acts.push(cur); lg.clearRect(0, 0, S, S); liveDirty = false; }
+  else if (liveSpr.length) { liveSpr.forEach(p => drawSpr(sg, p, 1)); acts.push({ t: 'spr', items: liveSpr }); liveSpr = []; }
+  cur = null; updateUndo();
+}
+cv.addEventListener('pointerup', endStroke);
+cv.addEventListener('pointercancel', endStroke);
+
+/* ================= enviar ================= */
+async function exportImage() {
+  const E = 1000, c = mk(E, E), g = c.getContext('2d');
+  const gr = g.createRadialGradient(500, 420, 100, 500, 500, 760); gr.addColorStop(0, '#9c1b2b'); gr.addColorStop(1, '#3d0710');
+  g.fillStyle = gr; g.fillRect(0, 0, E, E);
+  for (let i = 0; i < 160; i++) { g.fillStyle = `rgba(255,255,255,${rnd(0.15, 0.6).toFixed(2)})`; g.beginPath(); g.arc(rnd(0, E), rnd(0, E), rnd(1, 3.5), 0, Math.PI * 2); g.fill(); }
+  g.save(); g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 30; g.shadowOffsetY = 12; g.fillStyle = '#f3eee6'; g.beginPath(); g.arc(500, 470, 430, 0, Math.PI * 2); g.fill(); g.restore();
+  g.strokeStyle = '#c8202f'; g.lineWidth = 9; g.beginPath(); g.arc(500, 470, 400, 0, Math.PI * 2); g.stroke();
+  const X = 95, Y = 62, Z = 810;
+  g.drawImage(shadowC, X + 8, Y + 22, Z, Z); g.drawImage(cookieC, X, Y, Z, Z); g.drawImage(iceC, X, Y, Z, Z); g.drawImage(sprC, X, Y, Z, Z);
+  g.save(); g.translate(X, Y); g.scale(Z / S, Z / S); for (const a of acts) if (a.t === 'candy') drawCandyM(g, a, 1); g.restore();
+  try { await document.fonts.load('700 50px Caveat'); } catch (_) {}
+  g.font = "700 50px 'Caveat', cursive"; g.textAlign = 'center'; g.fillStyle = '#fff3e0'; g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowBlur = 8;
+  g.fillText('hecha con amor por Nita ♡', 500, 972);
+  return new Promise(res => c.toBlob(res, 'image/jpeg', 0.9));
+}
+async function send(pre) {
+  busy = true; updateUndo(); document.querySelectorAll('.tool').forEach(b => b.disabled = true);
+  danceT = shineT = now(); sfx.whoosh();
+  try {
+    const blob = pre || await exportImage();
+    const msg = `Nita te horneó una ${(SHAPES[shape] || SHAPES.hombre).full} ${'⭐'.repeat(stars)} y la decoró para ti 🍪`;
+    const url = `https://ntfy.envs.net/${TOPIC}?` + new URLSearchParams({ title: 'Galleta de Nita 🍪', message: msg, tags: 'cookie', filename: 'galleta.jpg' });
+    const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 25000);   // con mala señal no se queda pegado
+    const r = await fetch(url, { method: 'POST', body: new Blob([blob]), signal: ctl.signal });   // sin tipo: petición simple, sin preflight
+    clearTimeout(to);
+    if (!r.ok) throw new Error(r.status);
+    sfx.yay(); buzz([30, 60, 30]); boom(); danceT = now();
+    lastBlob = blob; try { localStorage.removeItem(KEY); } catch (_) {}
+    $('banner').hidden = false; $('done').hidden = true; $('after').hidden = false;
+    setTimeout(() => $('banner').classList.add('out'), 3200); setTimeout(() => { $('banner').hidden = true; $('banner').classList.remove('out'); }, 3800);
+    if (QS.get('send')) document.title = 'enviada';
+  } catch (err) {
+    busy = false; updateUndo(); document.querySelectorAll('.tool').forEach(b => b.disabled = false);
+    toast('No se pudo enviar'); sfx.nope();
+    if (QS.get('send')) document.title = 'error ' + err;
+  }
+}
+
+/* ================= animación ================= */
+function boom() {
+  const C = ['#e0283a', '#2fa84f', '#f5c542', '#ffffff', '#ff8fb8', '#4f9dff'];
+  for (let i = 0; i < 150; i++) {
+    const a = rnd(-Math.PI * 0.95, -Math.PI * 0.05), v = rnd(380, 900);
+    confetti.push({ x: W / 2 + rnd(-30, 30), y: QY + Q * 0.45, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: rnd(0, 6), vr: rnd(-12, 12), w: rnd(6, 11), h: rnd(9, 16), c: pick(C), life: rnd(2.2, 3.4) });
+  }
+}
+const outBounce = x => { const n = 7.5625, d = 2.75; if (x < 1 / d) return n * x * x; if (x < 2 / d) return n * (x -= 1.5 / d) * x + 0.75; if (x < 2.5 / d) return n * (x -= 2.25 / d) * x + 0.9375; return n * (x -= 2.625 / d) * x + 0.984375; };
+const outBack = x => { const c = 2.2; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+function touchDot(x, y, tms) {                              // indicación de toque, como en los juegos
+  const k = (tms / 900) % 1;
+  ctx.save(); ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.beginPath(); ctx.arc(x, y, 38, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = `rgba(255,255,255,${(0.6 * (1 - k)).toFixed(3)})`; ctx.lineWidth = 8; ctx.beginPath(); ctx.arc(x, y, 38 + k * 70, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+}
+function drawMasa(tms) {
+  const dt = Math.min(0.05, (tms - (blob.t || tms)) / 1000); blob.t = tms;
+  if (!masaTouched) {                                          // demostración: un dedo la jala y la suelta
+    const k = 0.5 + 0.5 * Math.sin(tms / 1000 * 2.6);
+    Object.assign(blob, { px: 690, py: 560, dx: 95 * k, dy: -35 * k, z: 0.3 + 0.7 * k });
+  } else {                                                      // resortes: al soltarla vuelve a su forma tambaleándose
+    blob.vz += ((blob.on ? 1 : 0) - blob.z) * 260 * dt - blob.vz * 9 * dt; blob.z += blob.vz * dt;
+    if (blob.on) blob.vx = blob.vy = 0;
+    else { blob.vx += (-230 * blob.dx - 5 * blob.vx) * dt; blob.vy += (-230 * blob.dy - 5 * blob.vy) * dt; blob.dx += blob.vx * dt; blob.dy += blob.vy * dt; }
+  }
+  drawDough(ease(prog), blob);
+  if (!masaTouched) touchDot(blob.px + blob.dx, blob.py + blob.dy, tms);
+}
+function drawCutter(oy, a) {
+  const lift = Math.max(0, -oy);
+  ctx.globalAlpha = a * 0.32; ctx.drawImage(cutterShC, 10 + lift * 0.15, 20 + lift * 0.35, S, S);
+  ctx.globalAlpha = a; ctx.drawImage(cutterC, 0, oy, S, S); ctx.globalAlpha = 1;
+}
+function drawMolde(tms) {
+  const ct = cutT ? tms - cutT : -1;
+  if (ct < 260) {
+    drawDough(1);
+    if (shape) {
+      const k = Math.min(1, (tms - hoverT) / 450);
+      drawCutter(ct < 0 ? -230 * (1 - outBack(k)) - 22 + Math.sin(tms / 330) * 7 : -22 * (1 - ct / 260), 1);
+      if (ct < 0 && k >= 1) touchDot(600, 610, tms);
+    }
+  } else {                                                    // cortada: la masa sobrante se despega
+    ctx.globalAlpha = 0.7; ctx.drawImage(shadowC, 8, 18, S, S); ctx.globalAlpha = 1;
+    ctx.drawImage(T.raw, 0, 0, S, S);
+    const k2 = clamp((ct - 380) / 650, 0, 1), e2 = k2 * k2;
+    if (k2 < 1) { ctx.save(); ctx.globalAlpha = 1 - e2; ctx.translate(600, 610); ctx.scale(1 + 0.07 * e2, 1 + 0.07 * e2); ctx.translate(-600, -610 + 50 * e2); ctx.drawImage(excessC, 0, 0, S, S); ctx.restore(); }
+    const k3 = clamp((ct - 300) / 450, 0, 1); if (k3 < 1) drawCutter(-140 * k3, 1 - k3);
+  }
+}
+function cookieAt(b, x, y, sz) {                            // mezcla cruda → dorada → quemada
+  const d = (img, a) => { if (a <= 0) return; ctx.globalAlpha = Math.min(1, a); ctx.drawImage(img, x - sz / 2, y - sz / 2, sz, sz); };
+  if (b < 0.65) { d(T.raw, 1); d(T.gold, b / 0.65); } else { d(T.gold, 1); d(T.dark, (b - 0.65) / 0.35); }
+  ctx.globalAlpha = 1;
+}
+function drawOven(tms) {
+  const heat = clamp((tms - stageT) / 900, 0, 1), fl = 0.92 + 0.08 * Math.sin(tms * 0.021) * Math.sin(tms * 0.013);
+  const ang = b => -Math.PI * 1.25 + b * Math.PI * 1.5;
+  ctx.fillStyle = 'rgba(20,8,3,.4)'; rr(ctx, 110, 150, 1010, 990, 80); ctx.fill();
+  let gr = ctx.createLinearGradient(0, 120, 0, 1110); gr.addColorStop(0, '#e0414d'); gr.addColorStop(1, '#a3192a');
+  ctx.fillStyle = gr; rr(ctx, 90, 120, 1020, 990, 80); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,.25)'; ctx.lineWidth = 6; rr(ctx, 100, 130, 1000, 970, 74); ctx.stroke();
+  ctx.fillStyle = '#f4ead8'; rr(ctx, 150, 170, 900, 160, 36); ctx.fill();
+  const knob = (x, a) => {
+    const g2 = ctx.createRadialGradient(x - 15, 235, 5, x, 250, 58); g2.addColorStop(0, '#ffffff'); g2.addColorStop(1, '#9aa3ad');
+    ctx.fillStyle = g2; ctx.beginPath(); ctx.arc(x, 250, 52, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#59616b'; ctx.lineWidth = 10; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x, 250); ctx.lineTo(x + Math.cos(a) * 36, 250 + Math.sin(a) * 36); ctx.stroke();
+  };
+  knob(300, -Math.PI * 0.75 + heat * Math.PI * 0.9); knob(900, -Math.PI / 2);
+  ctx.fillStyle = '#fffdf8'; ctx.beginPath(); ctx.arc(600, 250, 62, 0, Math.PI * 2); ctx.fill();          // reloj con zona dorada
+  ctx.strokeStyle = '#c8202f'; ctx.lineWidth = 6; ctx.stroke();
+  ctx.strokeStyle = '#f5c542'; ctx.lineWidth = 12; ctx.lineCap = 'butt'; ctx.beginPath(); ctx.arc(600, 250, 45, ang(0.55), ang(0.75)); ctx.stroke();
+  ctx.strokeStyle = '#3a2a20'; ctx.lineWidth = 6; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(600, 250); ctx.lineTo(600 + Math.cos(ang(bake)) * 44, 250 + Math.sin(ang(bake)) * 44); ctx.stroke();
+  ctx.fillStyle = heat > 0 ? `rgba(255,${120 + 60 * fl | 0},40,${(0.5 + 0.5 * heat).toFixed(2)})` : '#7a2a2a';
+  ctx.beginPath(); ctx.arc(1000, 250, 16, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#b8202f'; rr(ctx, 150, 370, 900, 700, 44); ctx.fill();
+  ctx.strokeStyle = 'rgba(0,0,0,.2)'; ctx.lineWidth = 8; ctx.stroke();
+  gr = ctx.createLinearGradient(0, 388, 0, 422); gr.addColorStop(0, '#ffffff'); gr.addColorStop(1, '#8c96a1');
+  ctx.fillStyle = gr; rr(ctx, 320, 388, 560, 34, 17); ctx.fill();
+  ctx.save(); rr(ctx, 230, 450, 740, 540, 40); ctx.clip();                 // ventana del horno
+  ctx.fillStyle = '#1d0c05'; ctx.fillRect(230, 450, 740, 540);
+  const glow = ctx.createRadialGradient(600, 920, 40, 600, 760, 540);
+  glow.addColorStop(0, `rgba(255,150,50,${(0.75 * heat * fl).toFixed(3)})`); glow.addColorStop(1, 'rgba(255,90,20,0)');
+  ctx.fillStyle = glow; ctx.fillRect(230, 450, 740, 540);
+  ctx.strokeStyle = `rgba(255,${80 + 60 * fl | 0},30,${(0.25 + 0.75 * heat).toFixed(2)})`; ctx.lineWidth = 12; ctx.lineCap = 'round';
+  for (const y of [490, 960]) { ctx.beginPath(); for (let x = 270; x <= 930; x += 22) ctx.lineTo(x, y + Math.sin(x * 0.12) * 7); ctx.stroke(); }
+  ctx.strokeStyle = 'rgba(160,160,170,.5)'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(250, 892); ctx.lineTo(950, 892); ctx.stroke();
+  ctx.fillStyle = '#6d6f75'; rr(ctx, 330, 872, 540, 22, 8); ctx.fill();
+  ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(600, 872, 170, 12, 0, 0, Math.PI * 2); ctx.fill();
+  cookieAt(bake, 600, 680, 400 * (1 + 0.04 * Math.min(1, bake / 0.6)));
+  const gl = ctx.createLinearGradient(230, 450, 970, 990);
+  gl.addColorStop(0, 'rgba(255,255,255,.14)'); gl.addColorStop(0.35, 'rgba(255,255,255,0)'); gl.addColorStop(0.5, 'rgba(255,255,255,.08)'); gl.addColorStop(0.6, 'rgba(255,255,255,0)');
+  ctx.fillStyle = gl; ctx.fillRect(230, 450, 740, 540);
+  ctx.restore();
+  ctx.strokeStyle = '#7a1420'; ctx.lineWidth = 10; rr(ctx, 230, 450, 740, 540, 40); ctx.stroke();
+  if (bake > 0.78) {                                          // humo si se está pasando
+    const k = Math.min(1, (bake - 0.78) / 0.22), tt = tms / 1000;
+    ctx.save(); ctx.lineCap = 'round';
+    for (let i = 0; i < 4; i++) {
+      const x0 = 420 + i * 120, rise = (tt * 0.45 + i * 0.27) % 1;
+      ctx.strokeStyle = `rgba(70,70,75,${(0.45 * k * (1 - rise)).toFixed(3)})`; ctx.lineWidth = 46 + rise * 40;
+      ctx.beginPath();
+      for (let s = 0; s <= 1; s += 0.1) ctx.lineTo(x0 + Math.sin(s * 5 + tt * 2 + i) * 30, 110 - rise * 260 - s * 200);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+}
+function drawPuffs(dt) {
+  for (let i = puffs.length - 1; i >= 0; i--) {
+    const p = puffs[i]; p.life -= dt; if (p.life <= 0) { puffs.splice(i, 1); continue; }
+    p.x += p.vx * dt; p.y += p.vy * dt; p.vy *= 0.97; p.r += 30 * dt;
+    ctx.fillStyle = `rgba(255,250,240,${(0.5 * p.life / p.max).toFixed(3)})`; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+  }
+}
+function drawDeco(tms) {
+  const it = (tms - introT) / 1000, fall = it < 0.85 ? 1 - outBounce(Math.max(0, it) / 0.85) : 0;
+  if (it >= 0.85 && it < 1 && jellyT < introT) { jellyT = tms; jellyAmp = 0.05; sfx.thud(); }
+  let sx = 1, sy = 1, rot = 0;
+  const jt = (tms - jellyT) / 1000;
+  if (jt >= 0 && jt < 0.7) { const k = Math.exp(-jt * 7) * Math.sin(jt * 34) * jellyAmp; sx += k; sy -= k; }
+  const dn = (tms - danceT) / 1000;
+  if (danceT && dn < 1.8) { const k = 1 - dn / 1.8; rot = Math.sin(dn * 11) * 0.075 * k; sy += Math.abs(Math.sin(dn * 11)) * 0.03 * k; }
+  const oy = -fall * (QY + Q * 1.1), cx = QX + Q / 2, base = QY + Q * 0.97;
+  ctx.globalAlpha = 1 - fall; ctx.drawImage(shadowC, QX + Q * 0.008, QY + Q * 0.022, Q, Q); ctx.globalAlpha = 1;
+  ctx.save();
+  ctx.translate(cx, base + oy); ctx.rotate(rot); ctx.scale(sx, sy); ctx.translate(-cx, -base);
+  ctx.drawImage(cookieC, QX, QY, Q, Q);
+  ctx.drawImage(iceC, QX, QY, Q, Q);
+  if (liveDirty && cur) { drawLive(); liveDirty = false; }
+  if (cur && cur.t === 'ice') ctx.drawImage(liveC, QX, QY, Q, Q);
+  ctx.drawImage(sprC, QX, QY, Q, Q);
+  ctx.translate(QX, QY); ctx.scale(Q / S, Q / S);
+  for (const p of liveSpr) { const k = Math.min(1, (tms - p.born) / 170); ctx.globalAlpha = k; drawSpr(ctx, p, 1.8 - 0.8 * k); }
+  ctx.globalAlpha = 1;
+  if (mirror && !busy) { ctx.save(); ctx.setLineDash([16, 14]); ctx.strokeStyle = 'rgba(255,255,255,.4)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(S / 2, 70); ctx.lineTo(S / 2, 1120); ctx.stroke(); ctx.restore(); }
+  ctx.drawImage(candyC, 0, 0);
+  let rebake = false;
+  for (const a of acts) if (a.t === 'candy' && !a.baked) {
+    const k = Math.min(1, (tms - a.born) / 380), e = k < 1 ? outBack(k) : 1;
+    if (drag && drag.c === a) { ctx.save(); ctx.translate(0, -10); drawCandyM(ctx, a, e * 1.18); ctx.restore(); }   // levantado bajo el dedo
+    else { drawCandyM(ctx, a, e); if (k >= 1) rebake = true; }
+  }
+  if (rebake) bakeCandies();
+  if (!touched && !busy && it > 1.3) touchDot(600, 640, tms);
+  const sh = (tms - shineT) / 1000;
+  if (shineT && sh < 1.1) {                                 // destello que cruza la galleta
+    const s = shineC.getContext('2d'), x = -400 + sh / 1.1 * (S + 800);
+    s.clearRect(0, 0, S, S);
+    const lg2 = s.createLinearGradient(x - 160, 0, x + 160, 0);
+    lg2.addColorStop(0, 'rgba(255,255,255,0)'); lg2.addColorStop(0.5, 'rgba(255,250,230,.55)'); lg2.addColorStop(1, 'rgba(255,255,255,0)');
+    s.save(); s.translate(S / 2, S / 2); s.rotate(-0.5); s.translate(-S / 2, -S / 2); s.fillStyle = lg2; s.fillRect(-S, -S, S * 3, S * 3); s.restore();
+    clip(s); ctx.globalCompositeOperation = 'lighter'; ctx.drawImage(shineC, 0, 0); ctx.globalCompositeOperation = 'source-over';
+  }
+  ctx.restore();
+  if (it > 0.7 && it < 4) {                                // vapor de recién horneada
+    const k = Math.min(1, (it - 0.7) / 0.5) * Math.max(0, 1 - (it - 2.6) / 1.4);
+    ctx.save(); ctx.lineCap = 'round';
+    for (let i = 0; i < 5; i++) {
+      const x0 = cx + (i - 2) * Q * 0.13, rise = ((it * 0.35 + i * 0.21) % 1);
+      ctx.strokeStyle = `rgba(255,255,255,${(0.16 * k * (1 - rise)).toFixed(3)})`; ctx.lineWidth = Q * 0.035;
+      ctx.beginPath();
+      for (let s = 0; s <= 1; s += 0.1) { const y = QY + Q * (0.25 - rise * 0.35 - s * 0.22); ctx.lineTo(x0 + Math.sin(s * 6 + it * 2 + i) * Q * 0.03, y); }
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+}
+let last = now();
+function frame() {
+  requestAnimationFrame(frame);
+  const tms = now(), dt = Math.min(0.05, (tms - last) / 1000); last = tms;   // un solo reloj para animación y toques
+  if (sq && !sq.idle && tms - sq.last > 80) { sq.idle = true; sq.g.gain.setTargetAtTime(0.0001, AC.currentTime, 0.05); }   // dedo quieto: silencio
+  if (stage === 'horno' && baking) {
+    bake = bakeNow();
+    const tk = Math.floor(bake * 16); if (tk !== lastTk) { lastTk = tk; sfx.tock(); }
+    if (inZone === 0 && bake >= 0.55) { inZone = 1; sfx.chime(); buzz(15); $('ovm').classList.add('hot'); $('takeout').classList.add('go'); call('¡Ahora!'); }
+    else if (inZone === 1 && bake > 0.75) { inZone = 2; $('ovm').classList.remove('hot'); $('takeout').classList.remove('go'); call('¡Se quema!'); }
+    if (bake >= 1) takeOut();
+  }
+  if (stage === 'horno') $('needle').style.left = (bake * 100).toFixed(1) + '%';
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.drawImage(bgC, 0, 0, W, H);
+  if (stage === 'deco') drawDeco(tms);
+  else {
+    ctx.save(); ctx.translate(QX, QY); ctx.scale(Q / S, Q / S);
+    if (stage === 'masa') drawMasa(tms); else if (stage === 'molde') drawMolde(tms); else drawOven(tms);
+    drawPuffs(dt);
+    ctx.restore();
+    const ft = (tms - stageT) / 400;
+    if (stage === 'horno' && ft < 1) { ctx.fillStyle = `rgba(20,9,4,${((1 - ft) * 0.9).toFixed(3)})`; ctx.fillRect(0, 0, W, H); }
+  }
+  for (let i = confetti.length - 1; i >= 0; i--) {
+    const p = confetti[i]; p.life -= dt; if (p.life <= 0 || p.y > H + 40) { confetti.splice(i, 1); continue; }
+    p.vy += 900 * dt; p.vx *= 0.99; p.x += p.vx * dt; p.y += p.vy * dt; p.r += p.vr * dt;
+    ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.scale(Math.cos(p.r * 1.7), 1); ctx.fillStyle = p.c; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); ctx.restore();
+  }
+}
+
+/* ================= arranque ================= */
+addEventListener('resize', layout);
+document.addEventListener('visibilitychange', () => {        // si sale de la app, el horno se pausa
+  if (document.hidden) hiddenAt = now(); else if (hiddenAt) { bakeT0 += now() - hiddenAt; hiddenAt = 0; }
+});
+if (document.fonts) document.fonts.ready.then(layout);
+let saved = null;
+try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (_) {}
+const ST = QS.get('stage'), SHP = SHAPES[QS.get('shape')] ? QS.get('shape') : 'hombre';   // ?stage / ?shape / ?b: solo para pruebas
+if (DEMO) {                                                   // solo para probar: galleta ya decorada
+  buildShape(SHP); bake = +QS.get('b') || 0.65; buildCookie(cookieC, bake); goStage('deco'); introT = -1e9;
+  if (SHP === 'hombre') {
+    const arc = (cx, cy, r, a0, a1) => { const p = []; for (let a = a0; a <= a1 + 1e-6; a += 0.12) p.push(cx + Math.cos(a) * r, cy + Math.sin(a) * r); return p; };
+    const zig = (x0, y0, x1, y1, n, amp) => { const p = [], dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy), nx = -dy / L, ny = dx / L; for (let i = 0; i <= n; i++) { const k = i / n, s = i % 2 ? amp : -amp; p.push(x0 + dx * k + nx * s, y0 + dy * k + ny * s); } return p; };
+    acts.push({ t: 'ice', col: '#fffaf2', w: 19, pts: arc(600, 262, 205, Math.PI * 1.08, Math.PI * 1.92) });
+    acts.push({ t: 'ice', col: '#fffaf2', w: 26, pts: [545, 245] }, { t: 'ice', col: '#fffaf2', w: 26, pts: [655, 245] });
+    acts.push({ t: 'ice', col: '#e0283a', w: 19, pts: arc(600, 290, 70, 0.35, Math.PI - 0.35) });
+    acts.push({ t: 'ice', col: '#fffaf2', w: 17, pts: zig(330, 520, 300, 660, 8, 22) }, { t: 'ice', col: '#fffaf2', w: 17, pts: zig(870, 520, 900, 660, 8, 22) });
+    acts.push({ t: 'ice', col: '#2fa84f', w: 17, pts: zig(470, 455, 730, 455, 12, 14) });
+    [['confite', 600, 560, '#e0283a'], ['confite', 600, 660, '#2fa84f'], ['confite', 600, 760, '#f5c542'], ['baston', 745, 640, '#e0283a'], ['estrella', 600, 120, '#f5c542']]
+      .forEach(([k, x, y, col], i) => acts.push({ t: 'candy', k, x, y, a: 0.2, s: 1, col, seed: i + 3, born: -1e9 }));
+  }
+  redrawAll(); updateUndo();
+  if (QS.get('send')) setTimeout(send, 300);
+} else if (ST === 'molde') { goStage('molde'); if (QS.get('shape')) pickShape(SHP); }
+else if (ST === 'horno') { buildShape(SHP); goStage('horno'); if (QS.get('b')) { bake = +QS.get('b'); baking = false; stageT = -1e9; } }
+else if (saved && SHAPES[saved.shape] && Array.isArray(saved.acts) && saved.acts.length) {   // autoguardado: la galleta sigue ahí
+  buildShape(saved.shape); bake = +saved.bake || 0.65; stars = saved.stars || 3; buildCookie(cookieC, bake);
+  acts = saved.acts; acts.forEach(a => { a.born = -1e9; a.baked = false; }); redrawAll(); touched = true;
+  goStage('deco'); introT = now();
+} else goStage('masa');
+canSave = true; updateUndo();
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
