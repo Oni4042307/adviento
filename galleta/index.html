@@ -288,22 +288,25 @@ const onCookie = p => { const x = p.x | 0, y = p.y | 0; return x >= 0 && y >= 0 
     rg.addColorStop(0, 'rgba(255,250,240,.22)'); rg.addColorStop(1, 'rgba(255,250,240,0)'); g.fillStyle = rg; g.fillRect(x - rr, y - rr, rr * 2, rr * 2);
   }
 })();
-function doughPath(g, e) {                                   // de bola (círculo) a lámina (cuadrado redondeado e irregular)
+function doughPath(g, e, b) {                                // de bola (círculo) a lámina (cuadrado redondeado e irregular)
   const n = 2 + 1.8 * e, rx = 250 + 345 * e, ry = 250 + 335 * e, cy = 610 - 5 * e;
+  const sc = b ? 1 + 0.05 * b.z : 1, s2 = 2 * Math.pow(0.55 * rx, 2);   // b: aplastón (z) y estirón (dx, dy) desde el punto agarrado
   g.beginPath();
   for (let i = 0; i <= 72; i++) {
     const t = i / 72 * Math.PI * 2, c = Math.cos(t), s = Math.sin(t);
     const w = 1 + e * (0.018 * Math.sin(3 * t + 1) + 0.014 * Math.sin(7 * t + 2) + 0.008 * Math.sin(13 * t));
-    const x = 600 + Math.sign(c) * Math.pow(Math.abs(c), 2 / n) * rx * w, y = cy + Math.sign(s) * Math.pow(Math.abs(s), 2 / n) * ry * w;
+    let x = 600 + Math.sign(c) * Math.pow(Math.abs(c), 2 / n) * rx * w * sc, y = cy + Math.sign(s) * Math.pow(Math.abs(s), 2 / n) * ry * w * sc;
+    if (b) { const k = 0.3 + 0.7 * Math.exp(-(Math.pow(x - b.px, 2) + Math.pow(y - b.py, 2)) / s2); x += b.dx * k; y += b.dy * k; }   // lo agarrado sigue al dedo; el resto, menos
     i ? g.lineTo(x, y) : g.moveTo(x, y);
   }
   g.closePath();
 }
-function drawDough(e) {
+function drawDough(e, b) {
   ctx.fillStyle = 'rgba(30,12,4,.16)';
-  ctx.save(); ctx.translate(20, 34); doughPath(ctx, e); ctx.fill(); ctx.restore();
-  ctx.save(); ctx.translate(8, 16); doughPath(ctx, e); ctx.fill(); ctx.restore();
-  ctx.save(); doughPath(ctx, e); ctx.clip(); ctx.drawImage(doughC, 0, 0, S, S);
+  ctx.save(); ctx.translate(20, 34); doughPath(ctx, e, b); ctx.fill(); ctx.restore();
+  ctx.save(); ctx.translate(8, 16); doughPath(ctx, e, b); ctx.fill(); ctx.restore();
+  ctx.save(); doughPath(ctx, e, b); ctx.clip();
+  if (b) ctx.drawImage(doughC, -50 + b.dx * 0.5, -50 + b.dy * 0.5, S + 100, S + 100); else ctx.drawImage(doughC, 0, 0, S, S);
   const k = 1 - e, R0 = 250 + 345 * e;
   if (k > 0.01) {                                             // bola: brillo esférico
     const hl = ctx.createRadialGradient(600 - R0 * 0.35, 610 - R0 * 0.4, 0, 600 - R0 * 0.35, 610 - R0 * 0.4, R0 * 0.9);
@@ -313,20 +316,16 @@ function drawDough(e) {
   const sh = ctx.createRadialGradient(600, 610, R0 * 0.45, 600, 610, R0 * 1.1);
   sh.addColorStop(0, 'rgba(70,30,8,0)'); sh.addColorStop(1, `rgba(70,30,8,${(0.55 * k + 0.12).toFixed(3)})`);
   ctx.fillStyle = sh; ctx.fillRect(0, 0, S, S);
+  if (b && b.z > 0.02) {                                      // hundido del dedo
+    const fx = b.px + b.dx, fy = b.py + b.dy, r = R0 * 0.4, z = Math.min(1, b.z);
+    const dg = ctx.createRadialGradient(fx, fy, 0, fx, fy, r);
+    dg.addColorStop(0, `rgba(80,34,8,${(0.3 * z).toFixed(3)})`); dg.addColorStop(0.55, 'rgba(80,34,8,0)');
+    dg.addColorStop(0.75, `rgba(255,236,210,${(0.22 * z).toFixed(3)})`); dg.addColorStop(1, 'rgba(255,236,210,0)');
+    ctx.fillStyle = dg; ctx.fillRect(fx - r, fy - r, r * 2, r * 2);
+  }
   ctx.restore();
 }
 function rr(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
-function drawPin(y) {                                         // rodillo de madera
-  const wood = (y0, h, a, b, c) => { const gr = ctx.createLinearGradient(0, y0, 0, y0 + h); gr.addColorStop(0, a); gr.addColorStop(0.45, b); gr.addColorStop(1, c); return gr; };
-  ctx.fillStyle = 'rgba(30,12,4,.25)'; rr(ctx, 40, y + 34, 1120, 62, 31); ctx.fill();
-  ctx.fillStyle = wood(y - 34, 68, '#e9b77c', '#c98a4b', '#8e5624');
-  rr(ctx, 0, y - 34, 170, 68, 34); ctx.fill(); rr(ctx, 1030, y - 34, 170, 68, 34); ctx.fill();
-  ctx.fillStyle = wood(y - 62, 124, '#f6d3a2', '#dca468', '#a8692f');
-  rr(ctx, 130, y - 62, 940, 124, 40); ctx.fill();
-  ctx.fillStyle = 'rgba(255,255,255,.35)'; rr(ctx, 150, y - 46, 900, 16, 8); ctx.fill();
-  ctx.strokeStyle = 'rgba(120,70,30,.25)'; ctx.lineWidth = 3;
-  for (let i = 0; i < 4; i++) { const o = i % 2; ctx.beginPath(); ctx.moveTo(170 + i * 230, y - 20 + o * 30); ctx.quadraticCurveTo(260 + i * 230, y - 30 + o * 40, 380 + i * 230, y - 12 + o * 20); ctx.stroke(); }
-}
 function puff(x, y, n) {
   for (let i = 0; i < n; i++) { const life = rnd(0.4, 0.8); puffs.push({ x: x + rnd(-30, 30), y: y + rnd(-10, 10), vx: rnd(-90, 90), vy: rnd(-150, -40), r: rnd(12, 30), life, max: life }); }
 }
@@ -477,7 +476,8 @@ const ig = iceC.getContext('2d'), lg = liveC.getContext('2d'), sg = sprC.getCont
 let acts = [], cur = null, curId = null, liveSpr = [], lastSp = null, sprAcc = 0, drag = null, liveDirty = false, lastMT = 0, lastBlob = null, canSave = false;
 let tool = 'ice', iceCol = ICE[0], iceW = 19, candyKind = 'confite', sprMix = 'arcoiris', mirror = false, busy = false, touched = false;
 let introT = now(), jellyT = -1e9, jellyAmp = 0, danceT = 0, shineT = 0, confetti = [], puffs = [];
-let stage = '', stageT = 0, prog = 0, masaDone = false, masaTouched = false, pinY = 1060, lastRT = 0;
+let stage = '', stageT = 0, prog = 0, masaDone = false, masaTouched = false, lastRT = 0;
+const blob = { on: false, px: 600, py: 610, dx: 0, dy: 0, vx: 0, vy: 0, z: 0, vz: 0, fx: 0, fy: 0, t: 0 };   // masa blandita: punto agarrado, estirón y aplastón con resorte
 let cutT = 0, hoverT = 0, bake = 0, baking = false, inZone = 0, lastTk = -1, stars = 3, bakeT0 = 0, hiddenAt = 0;
 const bakeNow = () => clamp((now() - bakeT0) / 7000, 0, 1);   // 7 s de crudita a quemada, con reloj real
 const clip = g => { g.save(); g.globalCompositeOperation = 'destination-in'; g.drawImage(maskC, 0, 0); g.restore(); };
@@ -664,7 +664,7 @@ function goStage(s) {
   const h = $('title'); h.textContent = TITLES[s]; h.classList.remove('pop'); void h.offsetWidth; h.classList.add('pop');
   const n = STAGES.indexOf(s);
   document.querySelectorAll('#steps i').forEach((el, j) => { el.className = j < n ? 'done' : j === n ? 'on' : ''; });
-  if (s === 'masa') { prog = 0; masaDone = false; masaTouched = false; pinY = 1060; updMasa(); }
+  if (s === 'masa') { prog = 0; masaDone = false; masaTouched = false; Object.assign(blob, { on: false, dx: 0, dy: 0, vx: 0, vy: 0, z: 0, vz: 0 }); updMasa(); }
   if (s === 'molde') { cutT = 0; shape = null; $('cutters').classList.add('pulse'); document.querySelectorAll('.cut').forEach(b => { b.classList.remove('on'); b.disabled = false; }); }
   if (s === 'horno') {
     buildCookie(T.gold, 0.65); buildCookie(T.dark, 1);
@@ -675,24 +675,36 @@ function goStage(s) {
 function updMasa() { $('masa-bar').style.width = Math.round(prog * 100) + '%'; }
 function masaDown(e) {
   if (masaDone || curId !== null) return;
+  const p = toL(e), E = ease(prog), n = 2 + 1.8 * E;
+  if (Math.pow(Math.abs(p.x - 600) / (250 + 345 * E), n) + Math.pow(Math.abs(p.y - 610) / (250 + 335 * E), n) > 1.2) return;   // hay que agarrar la masa
   curId = e.pointerId; try { cv.setPointerCapture(e.pointerId); } catch (_) {}
-  masaTouched = true; pinY = clamp(toL(e).y, 130, 1100); lastRT = e.timeStamp; squeezeStart(230);
+  masaTouched = true; Object.assign(blob, { on: true, px: p.x, py: p.y, fx: p.x, fy: p.y, dx: 0, dy: 0 });
+  lastRT = e.timeStamp; squeezeStart(230); buzz(8);
 }
 function masaMove(e) {
   if (e.pointerId !== curId || masaDone) return;
-  const y = clamp(toL(e).y, 130, 1100), dy = Math.abs(y - pinY), e2 = ease(prog);
-  pinY = y;
-  if (dy > 0 && Math.abs(y - 610) < 250 + 335 * e2 + 50) {   // el rodillo pasa sobre la masa
-    prog = Math.min(1, prog + dy / 4200);
-    if (Math.random() < 0.5) puff(600 + (Math.random() < 0.5 ? -1 : 1) * (250 + 345 * e2) * rnd(0.75, 1), y + 40, 1);
-    squeezeVel(dy / Math.max(8, e.timeStamp - lastRT)); lastRT = e.timeStamp;
+  const p = toL(e), L = (250 + 345 * ease(prog)) * 0.5;
+  const mx = p.x - blob.px, my = p.y - blob.py, m = Math.hypot(mx, my), k = m ? L * Math.tanh(m / L) / m : 0;   // como goma: entre más estira, más cuesta
+  const step = Math.min(120, Math.hypot(p.x - blob.fx, p.y - blob.fy));
+  blob.dx = mx * k; blob.dy = my * k; blob.fx = p.x; blob.fy = p.y;
+  if (step > 0) {
+    prog = Math.min(1, prog + step / 5200);
+    if (Math.random() < 0.15) puff(p.x + rnd(-50, 50), p.y + rnd(-50, 50), 1);
+    squeezeVel(step / Math.max(8, e.timeStamp - lastRT)); lastRT = e.timeStamp;
     updMasa();
     if (prog >= 1) finishMasa();
   }
 }
-function masaUp(e) { if (e.pointerId !== curId) return; curId = null; squeezeStop(); }
+function masaUp(e) {
+  if (e.pointerId !== curId) return;
+  curId = null; squeezeStop(); blob.on = false;
+  if (Math.hypot(blob.dx, blob.dy) > 30 && !masaDone) {      // al soltarla rebota: blop
+    tone(330, 150, 0.18, 'sine', 0.22); buzz(12);
+    prog = Math.min(1, prog + 0.03); updMasa(); if (prog >= 1) finishMasa();
+  }
+}
 function finishMasa() {
-  masaDone = true; curId = null; squeezeStop(); sfx.yay(); buzz([20, 40, 20]); call('¡Lista!');
+  masaDone = true; curId = null; blob.on = false; squeezeStop(); sfx.yay(); buzz([20, 40, 20]); call('¡Lista!');
   for (let i = 0; i < 14; i++) puff(rnd(150, 1050), rnd(200, 1000), 1);
   setTimeout(() => goStage('molde'), 1100);
 }
@@ -889,11 +901,17 @@ function touchDot(x, y, tms) {                              // indicación de to
   ctx.strokeStyle = `rgba(255,255,255,${(0.6 * (1 - k)).toFixed(3)})`; ctx.lineWidth = 8; ctx.beginPath(); ctx.arc(x, y, 38 + k * 70, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
 }
 function drawMasa(tms) {
-  drawDough(ease(prog));
-  if (!masaTouched) pinY = 610 + Math.sin(tms / 1000 * 2.4) * 220;         // demostración: el rodillo va y viene
-  else if (masaDone) pinY += (1450 - pinY) * 0.08;
-  drawPin(pinY);
-  if (!masaTouched) touchDot(600, pinY, tms);
+  const dt = Math.min(0.05, (tms - (blob.t || tms)) / 1000); blob.t = tms;
+  if (!masaTouched) {                                          // demostración: un dedo la jala y la suelta
+    const k = 0.5 + 0.5 * Math.sin(tms / 1000 * 2.6);
+    Object.assign(blob, { px: 690, py: 560, dx: 95 * k, dy: -35 * k, z: 0.3 + 0.7 * k });
+  } else {                                                      // resortes: al soltarla vuelve a su forma tambaleándose
+    blob.vz += ((blob.on ? 1 : 0) - blob.z) * 260 * dt - blob.vz * 9 * dt; blob.z += blob.vz * dt;
+    if (blob.on) blob.vx = blob.vy = 0;
+    else { blob.vx += (-230 * blob.dx - 5 * blob.vx) * dt; blob.vy += (-230 * blob.dy - 5 * blob.vy) * dt; blob.dx += blob.vx * dt; blob.dy += blob.vy * dt; }
+  }
+  drawDough(ease(prog), blob);
+  if (!masaTouched) touchDot(blob.px + blob.dx, blob.py + blob.dy, tms);
 }
 function drawCutter(oy, a) {
   const lift = Math.max(0, -oy);

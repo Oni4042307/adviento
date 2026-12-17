@@ -36,6 +36,14 @@
   .vacio{text-align:center;opacity:.6;margin-top:60px}
   #cfg{margin-top:44px;display:grid;gap:12px}
   #cfg input{font:inherit;padding:.75em 1em;border-radius:12px;border:1px solid #c8b2ef55;background:#00000040;color:inherit;width:100%}
+  .c{position:relative;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+  .c.s{border-color:var(--lav);background:#c8b2ef24}
+  .c.s .i{visibility:hidden}
+  .c.s::before{content:'✓';position:absolute;left:12px;top:11px;width:2.1rem;height:2.1rem;border-radius:50%;background:var(--lav);color:var(--ink);display:grid;place-items:center;font-weight:800}
+  #selbar{position:sticky;top:6px;z-index:5;display:flex;align-items:center;gap:8px;background:#2b1745f0;border:1px solid #c8b2ef55;border-radius:16px;padding:8px 10px;margin:10px 0;box-shadow:0 8px 24px #0006}
+  #selbar b{flex:1}
+  #selbar .del{background:var(--pink);color:var(--ink);border-color:transparent;font-weight:800}
+  .hint{font-size:.75rem;opacity:.4;text-align:center;margin-top:10px}
   footer{margin-top:36px;text-align:center}
   footer button{background:none;border:0;opacity:.4;font-size:.75rem}
 </style>
@@ -47,6 +55,7 @@
     <button id="r" hidden>actualizar</button>
   </header>
   <p id="nuevos"></p>
+  <div id="selbar" hidden><button id="sx" aria-label="cancelar">✕</button><b id="sn"></b><button id="sall">todas</button><button id="sdel" class="del">borrar</button></div>
   <main id="lista"></main>
   <div id="cfg" hidden>
     <p>Pega el enlace de tu buzón de Google (el que termina en <b>/exec</b>):</p>
@@ -70,7 +79,7 @@ function pintar(datos) {
   datos = datos.slice().sort((a, b) => b.t - a.t);
   const n = datos.filter(m => m.t > visto).length;
   $('nuevos').textContent = !datos.length ? '' : n ? `${n} ${n === 1 ? 'cosa nueva' : 'cosas nuevas'} desde tu última visita ♡` : 'nada nuevo desde tu última visita';
-  if (!datos.length) { $('lista').innerHTML = '<p class="vacio">Todavía no ha llegado nada 💌</p>'; return; }
+  if (!datos.length) { $('lista').innerHTML = '<p class="vacio">Todavía no ha llegado nada 💌</p>'; sel = null; selUI(); return; }
   let html = '', dia = '';
   for (const m of datos) {
     const d = fDia.format(m.t * 1000);
@@ -78,12 +87,56 @@ function pintar(datos) {
     const ico = (m.tags || '').split(',').map(t => ICO[t]).find(Boolean) || '💜';
     const foto = m.foto === 'vencida' ? '<p class="x">la foto caducó antes de guardarse</p>'
       : m.foto ? `<a href="https://drive.google.com/file/d/${esc(m.foto)}/view"><img loading="lazy" alt="foto" src="https://drive.google.com/thumbnail?id=${esc(m.foto)}&sz=w1000"></a>` : '';
-    html += `<article class="c${m.t > visto ? ' n' : ''}"><div class="i">${ico}</div>
+    html += `<article class="c${m.t > visto ? ' n' : ''}" data-id="${esc(m.id)}"><div class="i">${ico}</div>
       <div class="t"><span>${esc(m.title || 'Aviso')}${m.t > visto ? '<span class="b">NUEVO</span>' : ''}</span><span class="h">${esc(fHora.format(m.t * 1000))}</span></div>
       <p class="m">${esc(m.msg)}</p>${foto}</article>`;
   }
-  $('lista').innerHTML = html;
+  $('lista').innerHTML = html + '<p class="hint">mantén presionado un aviso para seleccionarlo</p>';
+  if (sel) { const ids = new Set(datos.map(m => m.id)); sel.forEach(id => ids.has(id) || sel.delete(id)); if (!sel.size) sel = null; }
+  selUI();
 }
+
+/* selección como en ntfy: mantener presionado un aviso, luego tocar otros */
+let sel = null, lpT = 0, lpXY = null, lpDone = false;
+function selUI() {
+  document.querySelectorAll('.c').forEach(c => c.classList.toggle('s', !!sel && sel.has(c.dataset.id)));
+  $('selbar').hidden = !sel;
+  if (sel) $('sn').textContent = `${sel.size} ${sel.size === 1 ? 'seleccionado' : 'seleccionados'}`;
+}
+function toggle(id) { if (sel.has(id)) sel.delete(id); else sel.add(id); if (!sel.size) sel = null; selUI(); }
+const L = $('lista');
+L.addEventListener('pointerdown', e => {
+  const c = e.target.closest('.c'); if (!c) return;
+  lpXY = [e.clientX, e.clientY]; lpDone = false; clearTimeout(lpT);
+  lpT = setTimeout(() => { lpDone = true; if (!sel) sel = new Set(); if (!sel.has(c.dataset.id)) toggle(c.dataset.id); if (navigator.vibrate) navigator.vibrate(15); }, 450);
+});
+L.addEventListener('pointermove', e => { if (lpXY && Math.hypot(e.clientX - lpXY[0], e.clientY - lpXY[1]) > 10) clearTimeout(lpT); });
+['pointerup', 'pointercancel'].forEach(t => L.addEventListener(t, () => clearTimeout(lpT)));
+L.addEventListener('contextmenu', e => e.preventDefault());
+L.addEventListener('click', e => {
+  const c = e.target.closest('.c'); if (!c) return;
+  if (lpDone) { lpDone = false; e.preventDefault(); return; }   // el clic que sigue a mantener presionado
+  if (sel) { e.preventDefault(); toggle(c.dataset.id); }      // en modo selección, tocar = marcar/desmarcar (no abre la foto)
+});
+$('sx').onclick = () => { sel = null; selUI(); };
+$('sall').onclick = () => { sel = new Set([...document.querySelectorAll('.c')].map(c => c.dataset.id)); selUI(); };
+$('sdel').onclick = async () => {
+  const ids = [...sel], n = ids.length;
+  if (!confirm(n === 1 ? '¿Borrar este aviso? No se puede deshacer.' : `¿Borrar estos ${n} avisos? No se puede deshacer.`)) return;
+  $('sdel').disabled = true; $('upd').textContent = 'borrando…';
+  try {
+    const u = localStorage.getItem(K);
+    const r = await fetch(u + (u.includes('?') ? '&' : '?') + 'borrar=' + encodeURIComponent(ids.join(',')));
+    if (!r.ok) throw new Error(r.status);
+    const datos = await r.json();
+    if (datos.some(m => ids.includes(m.id))) throw new Error('no borró');   // p. ej. el script de Google sin actualizar
+    sel = null; localStorage.setItem(DATOS, JSON.stringify(datos)); pintar(datos);
+    $('upd').textContent = n === 1 ? 'aviso borrado' : `${n} avisos borrados`;
+  } catch (e) {
+    $('upd').textContent = 'no se pudo borrar: intenta otra vez';
+  }
+  $('sdel').disabled = false;
+};
 
 async function cargar() {
   const u = localStorage.getItem(K);
