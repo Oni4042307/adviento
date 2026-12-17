@@ -289,14 +289,17 @@ const onCookie = p => { const x = p.x | 0, y = p.y | 0; return x >= 0 && y >= 0 
   }
 })();
 function doughPath(g, e, b) {                                // de bola (círculo) a lámina (cuadrado redondeado e irregular)
+  if (b) {                                                    // masa blandita: curva suave por los puntos del borde
+    g.beginPath();
+    for (let i = 0; i <= BN; i++) { const j = i % BN, k = (i + 1) % BN, mx = (b.X[j] + b.X[k]) / 2, my = (b.Y[j] + b.Y[k]) / 2; i ? g.quadraticCurveTo(b.X[j], b.Y[j], mx, my) : g.moveTo(mx, my); }
+    g.closePath(); return;
+  }
   const n = 2 + 1.8 * e, rx = 250 + 345 * e, ry = 250 + 335 * e, cy = 610 - 5 * e;
-  const sc = b ? 1 + 0.05 * b.z : 1, s2 = 2 * Math.pow(0.55 * rx, 2);   // b: aplastón (z) y estirón (dx, dy) desde el punto agarrado
   g.beginPath();
   for (let i = 0; i <= 72; i++) {
     const t = i / 72 * Math.PI * 2, c = Math.cos(t), s = Math.sin(t);
     const w = 1 + e * (0.018 * Math.sin(3 * t + 1) + 0.014 * Math.sin(7 * t + 2) + 0.008 * Math.sin(13 * t));
-    let x = 600 + Math.sign(c) * Math.pow(Math.abs(c), 2 / n) * rx * w * sc, y = cy + Math.sign(s) * Math.pow(Math.abs(s), 2 / n) * ry * w * sc;
-    if (b) { const k = 0.3 + 0.7 * Math.exp(-(Math.pow(x - b.px, 2) + Math.pow(y - b.py, 2)) / s2); x += b.dx * k; y += b.dy * k; }   // lo agarrado sigue al dedo; el resto, menos
+    const x = 600 + Math.sign(c) * Math.pow(Math.abs(c), 2 / n) * rx * w, y = cy + Math.sign(s) * Math.pow(Math.abs(s), 2 / n) * ry * w;
     i ? g.lineTo(x, y) : g.moveTo(x, y);
   }
   g.closePath();
@@ -306,22 +309,28 @@ function drawDough(e, b) {
   ctx.save(); ctx.translate(20, 34); doughPath(ctx, e, b); ctx.fill(); ctx.restore();
   ctx.save(); ctx.translate(8, 16); doughPath(ctx, e, b); ctx.fill(); ctx.restore();
   ctx.save(); doughPath(ctx, e, b); ctx.clip();
-  if (b) ctx.drawImage(doughC, -50 + b.dx * 0.5, -50 + b.dy * 0.5, S + 100, S + 100); else ctx.drawImage(doughC, 0, 0, S, S);
+  if (b) { ctx.translate(b.gx, b.gy); ctx.drawImage(doughC, -60, -60, S + 120, S + 120); } else ctx.drawImage(doughC, 0, 0, S, S);   // la textura y las luces van con el cuerpo
   const k = 1 - e, R0 = 250 + 345 * e;
   if (k > 0.01) {                                             // bola: brillo esférico
     const hl = ctx.createRadialGradient(600 - R0 * 0.35, 610 - R0 * 0.4, 0, 600 - R0 * 0.35, 610 - R0 * 0.4, R0 * 0.9);
     hl.addColorStop(0, `rgba(255,240,215,${(0.5 * k).toFixed(3)})`); hl.addColorStop(1, 'rgba(255,240,215,0)');
-    ctx.fillStyle = hl; ctx.fillRect(0, 0, S, S);
+    ctx.fillStyle = hl; ctx.fillRect(-200, -200, S + 400, S + 400);
   }
   const sh = ctx.createRadialGradient(600, 610, R0 * 0.45, 600, 610, R0 * 1.1);
   sh.addColorStop(0, 'rgba(70,30,8,0)'); sh.addColorStop(1, `rgba(70,30,8,${(0.55 * k + 0.12).toFixed(3)})`);
-  ctx.fillStyle = sh; ctx.fillRect(0, 0, S, S);
-  if (b && b.z > 0.02) {                                      // hundido del dedo
-    const fx = b.px + b.dx, fy = b.py + b.dy, r = R0 * 0.4, z = Math.min(1, b.z);
-    const dg = ctx.createRadialGradient(fx, fy, 0, fx, fy, r);
-    dg.addColorStop(0, `rgba(80,34,8,${(0.3 * z).toFixed(3)})`); dg.addColorStop(0.55, 'rgba(80,34,8,0)');
-    dg.addColorStop(0.75, `rgba(255,236,210,${(0.22 * z).toFixed(3)})`); dg.addColorStop(1, 'rgba(255,236,210,0)');
-    ctx.fillStyle = dg; ctx.fillRect(fx - r, fy - r, r * 2, r * 2);
+  ctx.fillStyle = sh; ctx.fillRect(-200, -200, S + 400, S + 400);
+  if (b) {
+    const gx0 = 600 - R0 * 0.32, gy0 = 610 - R0 * 0.4, gl = ctx.createRadialGradient(gx0, gy0, 0, gx0, gy0, R0 * 0.5);   // brillo húmedo, tipo slime
+    gl.addColorStop(0, `rgba(255,250,240,${(0.14 + 0.12 * Math.max(0, b.z)).toFixed(3)})`); gl.addColorStop(1, 'rgba(255,250,240,0)');
+    ctx.fillStyle = gl; ctx.fillRect(gx0 - R0, gy0 - R0, R0 * 2, R0 * 2);
+    ctx.translate(-b.gx, -b.gy);
+    if (b.z > 0.02) {                                         // hundido del dedo
+      const fx = b.px + b.Dx, fy = b.py + b.Dy, r = R0 * 0.4, z = Math.min(1, b.z);
+      const dg = ctx.createRadialGradient(fx, fy, 0, fx, fy, r);
+      dg.addColorStop(0, `rgba(80,34,8,${(0.3 * z).toFixed(3)})`); dg.addColorStop(0.55, 'rgba(80,34,8,0)');
+      dg.addColorStop(0.75, `rgba(255,236,210,${(0.22 * z).toFixed(3)})`); dg.addColorStop(1, 'rgba(255,236,210,0)');
+      ctx.fillStyle = dg; ctx.fillRect(fx - r, fy - r, r * 2, r * 2);
+    }
   }
   ctx.restore();
 }
@@ -477,7 +486,56 @@ let acts = [], cur = null, curId = null, liveSpr = [], lastSp = null, sprAcc = 0
 let tool = 'ice', iceCol = ICE[0], iceW = 19, candyKind = 'confite', sprMix = 'arcoiris', mirror = false, busy = false, touched = false;
 let introT = now(), jellyT = -1e9, jellyAmp = 0, danceT = 0, shineT = 0, confetti = [], puffs = [];
 let stage = '', stageT = 0, prog = 0, masaDone = false, masaTouched = false, lastRT = 0;
-const blob = { on: false, px: 600, py: 610, dx: 0, dy: 0, vx: 0, vy: 0, z: 0, vz: 0, fx: 0, fy: 0, t: 0 };   // masa blandita: punto agarrado, estirón y aplastón con resorte
+/* masa blandita (slime/squishy): borde de BN puntos con resorte propio y tensión entre vecinos; al jalar se vuelve gota */
+const BN = 72, F32 = () => new Float32Array(BN);
+const blob = { on: false, px: 600, py: 610, Dx: 0, Dy: 0, gx: 0, gy: 0, z: 0, vz: 0, fx: 0, fy: 0, t: 0,
+  ux: F32(), uy: F32(), vx: F32(), vy: F32(), X: F32(), Y: F32(), RX: F32(), RY: F32() };
+function blobReset() { Object.assign(blob, { on: false, Dx: 0, Dy: 0, gx: 0, gy: 0, z: 0, vz: 0 }); ['ux', 'uy', 'vx', 'vy'].forEach(k => blob[k].fill(0)); }
+function blobRest(e) {                                         // forma en reposo (la misma de doughPath) con el aplastón z
+  const n = 2 + 1.8 * e, rx = 250 + 345 * e, ry = 250 + 335 * e, cy = 610 - 5 * e, sc = 1 + 0.08 * blob.z;
+  for (let i = 0; i < BN; i++) {
+    const t = i / BN * Math.PI * 2, c = Math.cos(t), s = Math.sin(t);
+    const w = 1 + e * (0.018 * Math.sin(3 * t + 1) + 0.014 * Math.sin(7 * t + 2) + 0.008 * Math.sin(13 * t));
+    blob.RX[i] = 600 + Math.sign(c) * Math.pow(Math.abs(c), 2 / n) * rx * w * sc;
+    blob.RY[i] = cy + Math.sign(s) * Math.pow(Math.abs(s), 2 / n) * ry * w * sc;
+  }
+  return { rx, cy };
+}
+function blobGrab(x, y, e) {                                   // onda en el borde donde toca
+  const { rx } = blobRest(e), s2 = 2 * Math.pow(0.4 * rx, 2);
+  for (let i = 0; i < BN; i++) {
+    const w = Math.exp(-(Math.pow(blob.RX[i] - x, 2) + Math.pow(blob.RY[i] - y, 2)) / s2);
+    const ox = blob.RX[i] - 600, oy = blob.RY[i] - 610, L = Math.hypot(ox, oy) || 1;
+    blob.vx[i] -= ox / L * 300 * w; blob.vy[i] -= oy / L * 300 * w;
+  }
+  Object.assign(blob, { on: true, px: x, py: y, fx: x, fy: y, Dx: 0, Dy: 0 });
+}
+function blobStep(e, dt) {
+  const b = blob, { cy } = blobRest(e), h = dt / 3;
+  const fx = b.px + b.Dx - 600, fy = b.py + b.Dy - cy, fl = Math.hypot(fx, fy);   // hacia dónde está el dedo
+  const dx = fl > 1 ? fx / fl : 1, dy = fl > 1 ? fy / fl : 0, Dm = Math.hypot(b.Dx, b.Dy);
+  for (let s = 0; s < 3; s++) {
+    b.vz += (200 * ((b.on ? 1 : 0) - b.z) - 8 * b.vz) * h; b.z += b.vz * h;            // aplastón y "boing" al soltar
+    for (let i = 0; i < BN; i++) {
+      const a = (i + BN - 1) % BN, c = (i + 1) % BN;
+      let tx = 0, ty = 0;
+      if (b.on) {                                                // gota: el lado del dedo se alarga con él y los costados adelgazan
+        let ox = b.RX[i] - 600, oy = b.RY[i] - cy; const L = Math.hypot(ox, oy) || 1; ox /= L; oy /= L;
+        const al = Math.max(0, ox * dx + oy * dy), side = Math.abs(oy * dx - ox * dy);
+        const k = 0.15 + 0.85 * al * al, th = 0.22 * Dm * side * side * (1 - al);
+        tx = b.Dx * k - ox * th; ty = b.Dy * k - oy * th;
+      }
+      const ax = 160 * (tx - b.ux[i]) + 600 * (b.ux[a] + b.ux[c] - 2 * b.ux[i]) - 4.5 * b.vx[i];
+      const ay = 160 * (ty - b.uy[i]) + 600 * (b.uy[a] + b.uy[c] - 2 * b.uy[i]) - 4.5 * b.vy[i];
+      b.vx[i] += ax * h; b.vy[i] += ay * h;
+    }
+    for (let i = 0; i < BN; i++) { b.ux[i] += b.vx[i] * h; b.uy[i] += b.vy[i] * h; }
+  }
+  let gx = 0, gy = 0;
+  for (let i = 0; i < BN; i++) { b.X[i] = b.RX[i] + b.ux[i]; b.Y[i] = b.RY[i] + b.uy[i]; gx += b.ux[i]; gy += b.uy[i]; }
+  b.gx = gx / BN; b.gy = gy / BN;                                // la textura se mueve con el promedio
+}
+
 let cutT = 0, hoverT = 0, bake = 0, baking = false, inZone = 0, lastTk = -1, stars = 3, bakeT0 = 0, hiddenAt = 0;
 const bakeNow = () => clamp((now() - bakeT0) / 7000, 0, 1);   // 7 s de crudita a quemada, con reloj real
 const clip = g => { g.save(); g.globalCompositeOperation = 'destination-in'; g.drawImage(maskC, 0, 0); g.restore(); };
@@ -664,7 +722,7 @@ function goStage(s) {
   const h = $('title'); h.textContent = TITLES[s]; h.classList.remove('pop'); void h.offsetWidth; h.classList.add('pop');
   const n = STAGES.indexOf(s);
   document.querySelectorAll('#steps i').forEach((el, j) => { el.className = j < n ? 'done' : j === n ? 'on' : ''; });
-  if (s === 'masa') { prog = 0; masaDone = false; masaTouched = false; Object.assign(blob, { on: false, dx: 0, dy: 0, vx: 0, vy: 0, z: 0, vz: 0 }); updMasa(); }
+  if (s === 'masa') { prog = 0; masaDone = false; masaTouched = false; blobReset(); updMasa(); }
   if (s === 'molde') { cutT = 0; shape = null; $('cutters').classList.add('pulse'); document.querySelectorAll('.cut').forEach(b => { b.classList.remove('on'); b.disabled = false; }); }
   if (s === 'horno') {
     buildCookie(T.gold, 0.65); buildCookie(T.dark, 1);
@@ -678,17 +736,17 @@ function masaDown(e) {
   const p = toL(e), E = ease(prog), n = 2 + 1.8 * E;
   if (Math.pow(Math.abs(p.x - 600) / (250 + 345 * E), n) + Math.pow(Math.abs(p.y - 610) / (250 + 335 * E), n) > 1.2) return;   // hay que agarrar la masa
   curId = e.pointerId; try { cv.setPointerCapture(e.pointerId); } catch (_) {}
-  masaTouched = true; Object.assign(blob, { on: true, px: p.x, py: p.y, fx: p.x, fy: p.y, dx: 0, dy: 0 });
+  masaTouched = true; blobGrab(p.x, p.y, E);
   lastRT = e.timeStamp; squeezeStart(230); buzz(8);
 }
 function masaMove(e) {
   if (e.pointerId !== curId || masaDone) return;
-  const p = toL(e), L = (250 + 345 * ease(prog)) * 0.5;
+  const p = toL(e), L = Math.min(240, (250 + 345 * ease(prog)) * 0.8);
   const mx = p.x - blob.px, my = p.y - blob.py, m = Math.hypot(mx, my), k = m ? L * Math.tanh(m / L) / m : 0;   // como goma: entre más estira, más cuesta
   const step = Math.min(120, Math.hypot(p.x - blob.fx, p.y - blob.fy));
-  blob.dx = mx * k; blob.dy = my * k; blob.fx = p.x; blob.fy = p.y;
+  blob.Dx = mx * k; blob.Dy = my * k; blob.fx = p.x; blob.fy = p.y;
   if (step > 0) {
-    prog = Math.min(1, prog + step / 5200);
+    prog = Math.min(1, prog + step / 26000);   // lento a propósito: que juegue con ella como un squishy
     if (Math.random() < 0.15) puff(p.x + rnd(-50, 50), p.y + rnd(-50, 50), 1);
     squeezeVel(step / Math.max(8, e.timeStamp - lastRT)); lastRT = e.timeStamp;
     updMasa();
@@ -698,9 +756,9 @@ function masaMove(e) {
 function masaUp(e) {
   if (e.pointerId !== curId) return;
   curId = null; squeezeStop(); blob.on = false;
-  if (Math.hypot(blob.dx, blob.dy) > 30 && !masaDone) {      // al soltarla rebota: blop
-    tone(330, 150, 0.18, 'sine', 0.22); buzz(12);
-    prog = Math.min(1, prog + 0.03); updMasa(); if (prog >= 1) finishMasa();
+  if (Math.hypot(blob.Dx, blob.Dy) > 30 && !masaDone) {      // al soltarla rebota: blop
+    tone(330, 150, 0.18, 'sine', 0.22); tone(720, 260, 0.08, 'triangle', 0.05, 0.03); buzz(12);
+    prog = Math.min(1, prog + 0.006); updMasa(); if (prog >= 1) finishMasa();
   }
 }
 function finishMasa() {
@@ -901,17 +959,16 @@ function touchDot(x, y, tms) {                              // indicación de to
   ctx.strokeStyle = `rgba(255,255,255,${(0.6 * (1 - k)).toFixed(3)})`; ctx.lineWidth = 8; ctx.beginPath(); ctx.arc(x, y, 38 + k * 70, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
 }
 function drawMasa(tms) {
-  const dt = Math.min(0.05, (tms - (blob.t || tms)) / 1000); blob.t = tms;
-  if (!masaTouched) {                                          // demostración: un dedo la jala y la suelta
-    const k = 0.5 + 0.5 * Math.sin(tms / 1000 * 2.6);
-    Object.assign(blob, { px: 690, py: 560, dx: 95 * k, dy: -35 * k, z: 0.3 + 0.7 * k });
-  } else {                                                      // resortes: al soltarla vuelve a su forma tambaleándose
-    blob.vz += ((blob.on ? 1 : 0) - blob.z) * 260 * dt - blob.vz * 9 * dt; blob.z += blob.vz * dt;
-    if (blob.on) blob.vx = blob.vy = 0;
-    else { blob.vx += (-230 * blob.dx - 5 * blob.vx) * dt; blob.vy += (-230 * blob.dy - 5 * blob.vy) * dt; blob.dx += blob.vx * dt; blob.dy += blob.vy * dt; }
+  const dt = Math.min(0.05, (tms - (blob.t || tms)) / 1000), E = ease(prog); blob.t = tms;
+  if (!masaTouched) {                                          // demostración: un dedo la jala, la suelta y rebota
+    const ph = (tms / 1000) % 2.4, on = ph < 1.3;
+    if (on && !blob.on) blobGrab(690, 560, E);
+    blob.on = on;
+    if (on) { const k = Math.min(1, ph / 0.9), sm = k * k * (3 - 2 * k); blob.Dx = 120 * sm; blob.Dy = -45 * sm; }
   }
-  drawDough(ease(prog), blob);
-  if (!masaTouched) touchDot(blob.px + blob.dx, blob.py + blob.dy, tms);
+  blobStep(E, dt);
+  drawDough(E, blob);
+  if (!masaTouched && blob.on) touchDot(blob.px + blob.Dx, blob.py + blob.Dy, tms);
 }
 function drawCutter(oy, a) {
   const lift = Math.max(0, -oy);
